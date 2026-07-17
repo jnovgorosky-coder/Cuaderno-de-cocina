@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuaderno de Cocina · Sistema de comidas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papel:#F7F8F3;
+  --linea:#D9E2DE;
+  --tinta:#16283A;
+  --lapiz:#6C7A85;
+  --marcador:#FFE45E;
+  --rojo:#C2402F;
+  --verde:#2F6B4F;
+  --sombra:0 1px 0 rgba(22,40,58,.06), 0 8px 24px -18px rgba(22,40,58,.5);
+  --margen:56px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background-color:var(--papel);
+  background-image:
+    linear-gradient(var(--linea) 1px, transparent 1px),
+    linear-gradient(90deg, var(--linea) 1px, transparent 1px);
+  background-size:26px 26px, 26px 26px;
+  background-attachment:fixed;
+  color:var(--tinta);
+  font-family:"Newsreader",Georgia,serif;
+  font-size:17px;
+  line-height:1.5;
+  -webkit-text-size-adjust:100%;
+}
+/* margen rojo de cuaderno */
+body::before{
+  content:"";position:fixed;top:0;bottom:0;left:var(--margen);width:1px;
+  background:rgba(194,64,47,.45);z-index:0;pointer-events:none;
+}
+.wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:0 16px 96px calc(var(--margen) + 16px)}
+@media(max-width:640px){:root{--margen:26px}.wrap{padding-left:calc(var(--margen) + 12px);padding-right:12px}}
+
+h1,h2,h3,.mono,.tab,.chip,button,input,select,th{font-family:"Archivo",system-ui,sans-serif}
+.mono,.eyebrow,.tag,td.k{font-family:"JetBrains Mono",ui-monospace,monospace}
+
+header.top{padding:34px 0 10px}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--rojo)}
+h1{font-size:clamp(30px,7vw,52px);font-weight:800;letter-spacing:-.03em;line-height:.98;margin:.25em 0 .2em}
+h1 em{font-style:normal;background:linear-gradient(transparent 62%, var(--marcador) 62%)}
+.sub{color:var(--lapiz);font-size:15px;max-width:52ch;margin:0}
+
+nav.tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:18px 0 0;
+  background:linear-gradient(var(--papel) 78%, rgba(247,248,243,0));backdrop-filter:blur(2px);scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;border:1px solid var(--tinta);background:transparent;color:var(--tinta);
+  border-radius:2px 8px 0 0;padding:7px 12px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--tinta);color:var(--papel)}
+.tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--rojo);outline-offset:2px}
+
+section.panel{display:none;padding-top:22px}
+section.panel.on{display:block}
+
+h2{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--rojo);margin:34px 0 10px;
+  border-bottom:1px solid var(--linea);padding-bottom:6px}
+h3{font-size:19px;font-weight:700;letter-spacing:-.01em;margin:22px 0 6px}
+p.note{color:var(--lapiz);font-size:14.5px;margin:6px 0 14px}
+
+.card{background:#fff;border:1px solid var(--linea);border-radius:3px;box-shadow:var(--sombra);padding:16px;margin:12px 0}
+
+/* ficha aleatoria: el elemento firma */
+.fichero{background:#fff;border:1px solid var(--tinta);border-radius:3px;box-shadow:var(--sombra);
+  padding:18px;margin:16px 0 6px;position:relative;overflow:hidden}
+.fichero::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--rojo)}
+.fichero .label{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--lapiz)}
+.fichero .idea{font-family:"Archivo";font-weight:700;font-size:clamp(20px,4.6vw,30px);line-height:1.15;letter-spacing:-.02em;margin:8px 0 14px;min-height:2.2em}
+.fichero .idea.flip{animation:flip .28s ease}
+@keyframes flip{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button.act{border:1px solid var(--tinta);background:var(--tinta);color:var(--papel);border-radius:2px;
+  padding:10px 14px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+button.act.ghost{background:transparent;color:var(--tinta)}
+button.act:hover{background:var(--rojo);border-color:var(--rojo);color:#fff}
+
+.chip{border:1px solid var(--linea);background:#fff;color:var(--tinta);border-radius:999px;padding:6px 11px;
+  font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.02em}
+.chip[aria-pressed="true"]{background:var(--marcador);border-color:var(--tinta)}
+
+input[type=search],input[type=text],textarea,select{
+  width:100%;border:1px solid var(--linea);border-radius:2px;background:#fff;color:var(--tinta);
+  padding:11px 12px;font-size:15px;font-family:"Archivo",sans-serif}
+textarea{font-family:"Newsreader",serif;min-height:90px}
+label.f{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--lapiz);margin:10px 0 4px;font-family:"JetBrains Mono",monospace}
+
+.count{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--lapiz);margin:10px 0}
+mark{background:var(--marcador);color:inherit;padding:0 1px}
+
+ol.ideas{list-style:none;counter-reset:i;margin:0;padding:0}
+ol.ideas li{counter-increment:i;display:flex;gap:12px;padding:9px 2px;border-bottom:1px dotted var(--linea);font-size:16px}
+ol.ideas li::before{content:counter(i,decimal-leading-zero);font-family:"JetBrains Mono",monospace;font-size:11px;
+  color:var(--lapiz);padding-top:4px;min-width:2.6em}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--linea);border-radius:3px;background:#fff;margin:10px 0 18px;box-shadow:var(--sombra)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14.5px}
+th{position:sticky;top:0;background:var(--tinta);color:var(--papel);text-align:left;font-size:10.5px;
+  letter-spacing:.1em;text-transform:uppercase;padding:9px 10px;font-weight:700}
+td{padding:9px 10px;border-top:1px solid var(--linea);vertical-align:top}
+td.k{font-weight:700;white-space:nowrap;font-size:13px}
+tr:nth-child(even) td{background:#FCFCF9}
+
+.tag{display:inline-block;border:1px solid var(--linea);border-radius:2px;padding:1px 5px;font-size:10px;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--lapiz);margin-right:4px}
+.tag.d{border-color:var(--marcador);background:#FFF8D6;color:#7a6400}
+.tag.a{border-color:#BBD6C8;background:#EAF4EF;color:var(--verde)}
+.tag.c{border-color:#E6C3BD;background:#FBEEEC;color:var(--rojo)}
+
+details.rec{background:#fff;border:1px solid var(--linea);border-left:4px solid var(--verde);border-radius:3px;margin:10px 0;box-shadow:var(--sombra)}
+details.rec summary{list-style:none;cursor:pointer;padding:13px 14px;font-family:"Archivo";font-weight:700;font-size:17px}
+details.rec summary::-webkit-details-marker{display:none}
+details.rec .meta{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--lapiz);margin-top:5px;font-weight:400;letter-spacing:.02em}
+details.rec .body{padding:0 14px 14px;font-size:15.5px}
+details.rec ul,details.rec ol{margin:6px 0 0;padding-left:20px}
+details.rec li{margin:3px 0}
+.kv{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--lapiz);letter-spacing:.04em}
+
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+ul.tick{list-style:none;padding:0;margin:6px 0}
+ul.tick li{padding:5px 0 5px 22px;position:relative;border-bottom:1px dotted var(--linea);font-size:15.5px}
+ul.tick li::before{content:"□";position:absolute;left:0;color:var(--rojo);font-family:"JetBrains Mono",monospace}
+footer{color:var(--lapiz);font-size:12.5px;border-top:1px solid var(--linea);margin-top:44px;padding-top:14px}
+.empty{color:var(--lapiz);font-size:15px;padding:18px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Sistema personal de comidas · v1</div>
+  <h1>Cuaderno de<br><em>Cocina</em></h1>
+  <p class="sub">Abrí cualquier solapa, agarrá una idea, cociná. Las reglas son las de tu nutricionista; acá están ordenadas para no pensar.</p>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Secciones">
+  <button class="tab" role="tab" aria-selected="true" data-p="inicio">Inicio</button>
+  <button class="tab" role="tab" aria-selected="false" data-p="reglas">Reglas</button>
+  <button class="tab" role="tab" aria-selected="false" data-p="guias">Guías</button>
+  <button class="tab" role="tab" aria-selected="false" data-p="ideas">Ideas</button>
+  <button class="tab" role="tab" aria-selected="false" data-p="recetas">Recetas</button>
+  <button class="tab" role="tab" aria-selected="false" data-p="extras">Extras</button>
+  <button class="tab" role="tab" aria-selected="false" data-p="mias">Mis recetas</button>
+</nav>
+
+<section class="panel on" id="p-inicio" role="tabpanel">
+  <div class="fichero">
+    <div class="label" id="fLabel">Ficha al azar · desayuno</div>
+    <div class="idea" id="fIdea">Tocá “Dame una idea”.</div>
+    <div class="row">
+      <button class="act" id="fGo">Dame una idea</button>
+      <button class="chip" data-f="D" aria-pressed="true">Desayuno</button>
+      <button class="chip" data-f="A" aria-pressed="false">Almuerzo</button>
+      <button class="chip" data-f="C" aria-pressed="false">Cena</button>
+      <button class="chip" data-f="M" aria-pressed="false">Merienda</button>
+    </div>
+  </div>
+
+  <h2>Cómo se usa</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Si no querés pensar</h3>
+      <p class="note" style="margin:0">Ficha al azar arriba. Sale una idea armada, con proteína + verdura + lo que corresponda.</p>
+    </div>
+    <div class="card">
+      <h3>Si tenés un ingrediente</h3>
+      <p class="note" style="margin:0">Solapa <b>Ideas</b> → buscá “pollo”, “kiwi”, “zucchini”. Filtra sobre las 700 ideas.</p>
+    </div>
+    <div class="card">
+      <h3>Si tenés poco tiempo</h3>
+      <p class="note" style="margin:0">Solapa <b>Extras</b> → 5, 10, 20 o 30 minutos. Solapa <b>Recetas</b> → filtro “Rápida”.</p>
+    </div>
+    <div class="card">
+      <h3>Si vas a hacer compras</h3>
+      <p class="note" style="margin:0">Solapa <b>Extras</b> → lista inteligente, freezer, heladera.</p>
+    </div>
+  </div>
+
+  <h2>Índice general</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Cap.</th><th>Contenido</th><th>Dónde</th></tr></thead>
+      <tbody>
+        <tr><td class="k">00</td><td>Reglas base (desayuno, almuerzo, cena, merienda)</td><td>Reglas</td></tr>
+        <tr><td class="k">01</td><td>Guía completa de proteínas</td><td>Guías</td></tr>
+        <tr><td class="k">02</td><td>Guía completa de verduras + métodos de cocción</td><td>Guías</td></tr>
+        <tr><td class="k">03</td><td>Guía de carbohidratos (porciones medidas)</td><td>Guías</td></tr>
+        <tr><td class="k">04</td><td>Grasas saludables</td><td>Guías</td></tr>
+        <tr><td class="k">05</td><td>Frutas prioritarias</td><td>Guías</td></tr>
+        <tr><td class="k">06</td><td>150 desayunos</td><td>Ideas</td></tr>
+        <tr><td class="k">07</td><td>250 almuerzos</td><td>Ideas</td></tr>
+        <tr><td class="k">08</td><td>200 cenas sin carbohidratos</td><td>Ideas</td></tr>
+        <tr><td class="k">09</td><td>100 meriendas</td><td>Ideas</td></tr>
+        <tr><td class="k">10</td><td>Recetas completas con ficha técnica</td><td>Recetas</td></tr>
+        <tr><td class="k">11</td><td>Súper, freezer, heladera, condimentos, salsas</td><td>Extras</td></tr>
+        <tr><td class="k">12</td><td>Air fryer, horno, plancha, wok, meal prep</td><td>Extras</td></tr>
+        <tr><td class="k">13</td><td>Por tiempo, por estación, económicas, invitados, para llevar</td><td>Extras</td></tr>
+        <tr><td class="k">14</td><td>Tus propias recetas (se guardan en este dispositivo)</td><td>Mis recetas</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel" id="p-reglas" role="tabpanel">
+  <h2>Las cuatro reglas</h2>
+  <p class="note">Tal cual te las dio tu nutricionista. Todo el resto del cuaderno respeta esto.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Comida</th><th>Siempre</th><th>Nunca</th><th>Detalle</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Desayuno</td><td>Proteína + grasa saludable + fibra</td><td>—</td><td>Fibra sobre todo de frutas y verduras. Un solo café por la mañana. Mate amargo, té y agua libres.</td></tr>
+        <tr><td class="k">Almuerzo</td><td>Proteína (≈ ½ plato) + muchas verduras + 2–3 cdas de carbo</td><td>Repetir carbo</td><td>Es la comida más completa del día. Si repetís, repetís solo proteína.</td></tr>
+        <tr><td class="k">Cena</td><td>Mucha proteína + verduras</td><td>Carbohidratos · frutas</td><td>Plato liviano en volumen de carbo, generoso en proteína.</td></tr>
+        <tr><td class="k">Merienda</td><td>Una de las opciones permitidas</td><td>—</td><td>Yogur + fruta · fruta + frutos secos · barritas con fruta · chocolate amargo · leche deslactosada · té · mate cocido.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>El plato del almuerzo, en proporciones</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Parte</th><th>Cuánto</th><th>Qué va</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Proteína</td><td>≈ 50% del plato</td><td>Carne, pollo, pescado, huevos, queso, atún</td></tr>
+        <tr><td class="k">Verduras</td><td>≈ 40% del plato</td><td>Crudas, al horno, al vapor, grilladas, al wok</td></tr>
+        <tr><td class="k">Carbohidrato</td><td>2–3 cucharadas</td><td>Papa, batata, boniato, zapallo, arroz, legumbres, otros cereales</td></tr>
+        <tr><td class="k">Grasa</td><td>1 cda de oliva o ¼ palta</td><td>Para vestir las verduras</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Lo que queda afuera de este cuaderno</h2>
+  <p class="note">Aceitunas y nueces: no aparecen en ninguna idea ni receta, porque no te gustan. Donde una receta clásica las lleva, están reemplazadas por almendras, castañas de cajú o semillas.</p>
+
+  <h2>Bebidas</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Bebida</th><th>Cuándo</th><th>Nota</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Mate amargo</td><td>Todo el día</td><td>Sin límite.</td></tr>
+        <tr><td class="k">Té</td><td>Todo el día</td><td>También como merienda.</td></tr>
+        <tr><td class="k">Agua</td><td>Todo el día</td><td>Con limón, menta, jengibre o pepino si te aburre.</td></tr>
+        <tr><td class="k">Café</td><td>Uno solo, a la mañana</td><td>Con leche deslactosada si querés.</td></tr>
+        <tr><td class="k">Mate cocido</td><td>Merienda</td><td>Solo o con leche deslactosada.</td></tr>
+        <tr><td class="k">Leche deslactosada</td><td>Merienda</td><td>Sola o de base para el mate cocido.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel" id="p-guias" role="tabpanel">
+  <div class="row" style="gap:6px;margin-bottom:6px">
+    <button class="chip" data-g="prot" aria-pressed="true">01 Proteínas</button>
+    <button class="chip" data-g="verd" aria-pressed="false">02 Verduras</button>
+    <button class="chip" data-g="carb" aria-pressed="false">03 Carbos</button>
+    <button class="chip" data-g="gras" aria-pressed="false">04 Grasas</button>
+    <button class="chip" data-g="frut" aria-pressed="false">05 Frutas</button>
+  </div>
+  <p class="note"><span class="tag d">D</span> sirve para desayuno · <span class="tag a">A</span> almuerzo · <span class="tag c">C</span> cena</p>
+
+  <!-- ============ PROTEÍNAS ============ -->
+  <div class="g" id="g-prot">
+    <h2>01 · Proteínas — carnes rojas</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Corte</th><th>Cómo</th><th>Tiempo</th><th>Combina con</th><th>Sirve</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Bife de chorizo</td><td>Plancha bien caliente, sellar y no mover</td><td>4+4 min</td><td>Rúcula, tomate, cebolla morada</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Bife de lomo</td><td>Plancha o sartén con oliva; reposar 3 min</td><td>3+3 min</td><td>Champiñones, espinaca salteada</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Cuadril</td><td>Plancha o al horno entero 180°</td><td>6 min / 35 min</td><td>Zapallitos, morrón asado</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Nalga en milanesa</td><td>Rebozada en almendra molida, horno 200° o air fryer</td><td>18 min / 12 min</td><td>Ensalada mixta, limón</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Peceto</td><td>Horno 160° tapado, cortar fino frío</td><td>60–70 min</td><td>Rúcula, alcaparras, oliva</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Carne picada</td><td>Sartén, dorar sin apurar hasta que suelte y evapore</td><td>10 min</td><td>Zucchini, morrón, berenjena</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Roast beef</td><td>Sellar y horno 200° 20 min; frío para llevar</td><td>25 min</td><td>Ensalada de hojas, mostaza</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Matambrito de cerdo</td><td>Horno 180° o air fryer, con limón y ajo</td><td>25 min / 18 min</td><td>Repollo, zanahoria, chimichurri</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Bondiola</td><td>Horno 160° tapada, deshilachar al final</td><td>90 min</td><td>Repollo colorado, cebolla</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Costeleta de cerdo</td><td>Plancha; salmuera 20 min antes si tenés tiempo</td><td>4+4 min</td><td>Manzana asada, repollo</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Osobuco</td><td>Guiso largo con verduras, sin harina</td><td>2 h</td><td>Zanahoria, apio, puerro</td><td><span class="tag a">A</span></td></tr>
+        <tr><td class="k">Hígado</td><td>Sartén muy caliente, 2 min por lado, no pasarlo</td><td>4 min</td><td>Cebolla, perejil, limón</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>01 · Proteínas — aves</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Corte</th><th>Cómo</th><th>Tiempo</th><th>Combina con</th><th>Sirve</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Pechuga entera</td><td>Plancha en mariposa (abierta al medio) o horno 200°</td><td>4+4 min / 22 min</td><td>Todo. Base universal.</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Pechuga en cubos</td><td>Wok fuego máximo, tandas chicas</td><td>6 min</td><td>Brócoli, morrón, cebolla de verdeo</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Pollo desmenuzado</td><td>Hervir 20 min con laurel; desmechar con dos tenedores</td><td>25 min</td><td>Palta, tomate, yogur + limón</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Muslo / pata</td><td>Horno 190° con piel hacia arriba, sin tapar</td><td>40 min</td><td>Zapallo, cebolla, romero</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Alitas</td><td>Air fryer 200°, sacudir a la mitad</td><td>20 min</td><td>Bastones de zanahoria y apio</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Milanesa de pollo</td><td>Rebozada en almendra o coco rallado, horno 200°</td><td>16 min</td><td>Ensalada, limón</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Pollo picado</td><td>Albóndigas con queso rallado y huevo, horno 190°</td><td>20 min</td><td>Salsa de tomate casera</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Pavita</td><td>Plancha fina, marinada con limón y orégano</td><td>3+3 min</td><td>Rúcula, parmesano</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Pollo al disco / cacerola</td><td>Dorar y cocinar con verduras y su jugo</td><td>45 min</td><td>Morrón, cebolla, tomate</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>01 · Proteínas — pescados y mariscos</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Pescado</th><th>Cómo</th><th>Tiempo</th><th>Combina con</th><th>Sirve</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Salmón</td><td>Plancha piel abajo 5 min, dar vuelta 1 min. O horno 180°</td><td>6 min / 12 min</td><td>Espárragos, pepino, eneldo</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Merluza</td><td>Horno 180° con limón y oliva; o al vapor</td><td>12 min</td><td>Zanahoria, puerro, papa</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Atún al natural (lata)</td><td>Nada. Escurrir bien.</td><td>0 min</td><td>Palta, huevo duro, tomate</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Atún fresco</td><td>Plancha muy caliente, sellado, rosado al centro</td><td>1+1 min</td><td>Rúcula, sésamo, jengibre</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Caballa (lata)</td><td>Nada. Muy económica.</td><td>0 min</td><td>Cebolla morada, limón, perejil</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Sardinas (lata)</td><td>Nada, o 2 min en sartén para dorar</td><td>0–2 min</td><td>Tomate, oliva, orégano</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Brótola / lenguado</td><td>Sartén con manteca y limón</td><td>3+3 min</td><td>Espinaca, alcaparras</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Trucha</td><td>Horno en papel 190°</td><td>15 min</td><td>Puerro, limón, eneldo</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Camarones</td><td>Sartén con ajo y oliva; listos cuando se curvan</td><td>3 min</td><td>Zucchini en cintas, palta</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Calamar</td><td>2 min a fuego máximo o 40 min guisado. Nunca en el medio.</td><td>2 min / 40 min</td><td>Morrón, ajo, perejil</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Mejillones</td><td>Cacerola tapada hasta que abran</td><td>6 min</td><td>Tomate, ajo, apio</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>01 · Proteínas — huevos</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Forma</th><th>Cómo</th><th>Tiempo</th><th>Combina con</th><th>Sirve</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Duro</td><td>Agua hirviendo, 9 min, corte de frío</td><td>9 min</td><td>Palta, tomate, atún</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Mollet</td><td>Igual, 6 min. Yema cremosa.</td><td>6 min</td><td>Espinaca, espárragos</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Revuelto</td><td>Fuego bajo, remover constante, sacar antes de que cuaje</td><td>3 min</td><td>Queso, palta, tomate</td><td><span class="tag d">D</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Omelette</td><td>Sartén chica, relleno al centro, doblar</td><td>4 min</td><td>Jamón, queso, champiñones</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Tortilla / frittata</td><td>Sartén tapada o horno 180°</td><td>12 min</td><td>Zucchini, espinaca, cebolla</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Poché</td><td>Agua con chorrito de vinagre, remolino, 3 min</td><td>3 min</td><td>Palta, espinaca, salmón</td><td><span class="tag d">D</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Al horno en cazuela</td><td>Sobre verduras, 180° hasta que la clara cuaje</td><td>10 min</td><td>Tomate, morrón, espinaca</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Muffins de huevo</td><td>Batir con relleno, moldes, horno 180°. Rinde 6–12.</td><td>18 min</td><td>Jamón, queso, verdura picada</td><td><span class="tag d">D</span><span class="tag c">C</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>01 · Proteínas — lácteos y quesos</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Producto</th><th>Cómo usarlo</th><th>Tiempo</th><th>Combina con</th><th>Sirve</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Yogur griego</td><td>Frío, tal cual. Base de salsas si lo mezclás con limón.</td><td>0 min</td><td>Frutillas, arándanos, almendras</td><td><span class="tag d">D</span></td></tr>
+        <tr><td class="k">Ricota</td><td>Untada, en panqueques, rellenos o al horno con hierbas</td><td>0–15 min</td><td>Durazno, kiwi, espinaca</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Queso port salut</td><td>En cubos, gratinado o en rollitos</td><td>0–5 min</td><td>Jamón, tomate, manzana</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Muzzarella</td><td>Gratinar sobre verduras; en fresco con tomate</td><td>5 min</td><td>Tomate, albahaca, berenjena</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Queso cremoso / untable</td><td>Untar sobre rodajas de pepino o tomate</td><td>0 min</td><td>Pepino, tomate, salmón</td><td><span class="tag d">D</span></td></tr>
+        <tr><td class="k">Parmesano / sardo</td><td>Rallado sobre todo; en chips al horno</td><td>0–6 min</td><td>Rúcula, brócoli, huevo</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Queso de máquina / fresco</td><td>En cubos o plancha 2 min por lado</td><td>0–4 min</td><td>Tomate, orégano, oliva</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Provoleta</td><td>Plancha o air fryer con orégano</td><td>5 min</td><td>Rúcula, tomate</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Queso crema + limón</td><td>Base de aderezos y rellenos</td><td>0 min</td><td>Pepino, eneldo</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>01 · Proteínas — fiambres</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fiambre</th><th>Cómo usarlo</th><th>Tiempo</th><th>Combina con</th><th>Sirve</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Jamón cocido</td><td>Rollitos con queso; en omelette; canastitas al horno</td><td>0–8 min</td><td>Queso, palta, tomate</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Jamón crudo</td><td>Crudo con hojas; crocante en air fryer 3 min</td><td>0–3 min</td><td>Rúcula, melón fuera de lista, palta</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Lomito / pastrón</td><td>Frío en rollitos o tibio en sartén</td><td>0–3 min</td><td>Queso, mostaza, pepino</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Bondiola curada</td><td>Fetas finas, como acento</td><td>0 min</td><td>Rúcula, parmesano</td><td><span class="tag d">D</span><span class="tag a">A</span></td></tr>
+        <tr><td class="k">Pechuga de pavo</td><td>Fetas; la opción más liviana</td><td>0 min</td><td>Palta, tomate, huevo</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>01 · Proteínas — opciones rápidas (0 a 5 minutos)</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Opción</th><th>Qué hacés</th><th>Tiempo</th><th>Sirve</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Atún + palta</td><td>Abrir, escurrir, pisar palta</td><td>2 min</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Huevos duros del domingo</td><td>Ya están hechos: pelar</td><td>1 min</td><td><span class="tag d">D</span><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Rollitos de jamón y queso</td><td>Enrollar</td><td>2 min</td><td><span class="tag d">D</span><span class="tag a">A</span></td></tr>
+        <tr><td class="k">Yogur griego + fruta</td><td>Servir</td><td>1 min</td><td><span class="tag d">D</span></td></tr>
+        <tr><td class="k">Ricota + hierbas</td><td>Mezclar con oliva y orégano</td><td>2 min</td><td><span class="tag d">D</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Revuelto exprés</td><td>2 huevos + lo que haya</td><td>4 min</td><td><span class="tag d">D</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Caballa + cebolla + limón</td><td>Mezclar</td><td>3 min</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Pollo desmechado del freezer</td><td>Descongelar y calentar</td><td>4 min</td><td><span class="tag a">A</span><span class="tag c">C</span></td></tr>
+        <tr><td class="k">Queso a la plancha</td><td>Sartén sin aceite, 2 min por lado</td><td>4 min</td><td><span class="tag d">D</span><span class="tag c">C</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>01 · Proteínas — para freezer</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Preparación</th><th>Cómo congelar</th><th>Dura</th><th>Cómo recuperarla</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Pollo desmechado</td><td>Porciones de 150 g en bolsas planas</td><td>3 meses</td><td>Heladera la noche antes o sartén con chorrito de agua</td></tr>
+        <tr><td class="k">Albóndigas crudas</td><td>Separadas en placa, luego a la bolsa</td><td>3 meses</td><td>Directo al horno 190°, 25 min</td></tr>
+        <tr><td class="k">Medallones de carne picada</td><td>Con papel entre medio</td><td>3 meses</td><td>Plancha desde congelado, fuego medio</td></tr>
+        <tr><td class="k">Milanesas rebozadas crudas</td><td>Separadas, apiladas con papel</td><td>2 meses</td><td>Horno 200° o air fryer sin descongelar</td></tr>
+        <tr><td class="k">Muffins de huevo</td><td>Fríos, en bolsa</td><td>1 mes</td><td>Micro 40 s</td></tr>
+        <tr><td class="k">Salsa boloñesa sin carbo</td><td>Frascos o bolsas planas de 1 porción</td><td>3 meses</td><td>Sartén 8 min</td></tr>
+        <tr><td class="k">Guiso de carne y verduras</td><td>Táper individual</td><td>2 meses</td><td>Cacerola a fuego bajo</td></tr>
+        <tr><td class="k">Pescado crudo porcionado</td><td>Envuelto individual, doble bolsa</td><td>2 meses</td><td>Heladera 12 h. Nunca a temperatura ambiente.</td></tr>
+        <tr><td class="k">Hamburguesas de pollo y verdura</td><td>Crudas, separadas</td><td>2 meses</td><td>Horno 190° 25 min</td></tr>
+        <tr><td class="k">Tarta / tortilla en porciones</td><td>Cocida y fría, porción envuelta</td><td>1 mes</td><td>Horno 170° 15 min</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- ============ VERDURAS ============ -->
+  <div class="g" id="g-verd" hidden>
+    <h2>02 · Verduras — hojas</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Verdura</th><th>Mejor así</th><th>Tiempo</th><th>Tip</th><th>Combina con</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Lechuga</td><td>Cruda</td><td>0 min</td><td>Secar bien o el aderezo resbala</td><td>Pollo, atún, huevo</td></tr>
+        <tr><td class="k">Rúcula</td><td>Cruda</td><td>0 min</td><td>Aderezar recién servida, se desarma</td><td>Carne, parmesano, jamón crudo</td></tr>
+        <tr><td class="k">Espinaca</td><td>Cruda o salteada 2 min</td><td>0–2 min</td><td>Se reduce a la nada: usá el triple</td><td>Huevo, ricota, salmón</td></tr>
+        <tr><td class="k">Acelga</td><td>Hervida u horno; tallo aparte</td><td>6 min</td><td>Exprimí toda el agua antes de usarla</td><td>Huevo, queso, carne picada</td></tr>
+        <tr><td class="k">Kale</td><td>Horno (chips) o masajeada con oliva</td><td>10 min</td><td>Masajealo 1 min con sal y oliva</td><td>Pollo, almendras</td></tr>
+        <tr><td class="k">Radicchio</td><td>Crudo o grillado</td><td>0–4 min</td><td>El grillado le saca el amargor</td><td>Queso, cerdo</td></tr>
+        <tr><td class="k">Endivia</td><td>Cruda, como cucharita</td><td>0 min</td><td>Sirve de "pan" para untables</td><td>Ricota, atún, queso crema</td></tr>
+        <tr><td class="k">Berro</td><td>Crudo</td><td>0 min</td><td>Picante, va poco</td><td>Huevo, salmón</td></tr>
+        <tr><td class="k">Repollo blanco</td><td>Crudo en juliana fina o wok</td><td>0–5 min</td><td>Cortalo lo más fino posible</td><td>Cerdo, pollo, zanahoria</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>02 · Verduras — crucíferas</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Verdura</th><th>Mejor así</th><th>Tiempo</th><th>Tip</th><th>Combina con</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Brócoli</td><td>Horno 200° o vapor</td><td>18 / 5 min</td><td>Al horno con oliva queda crocante y dulce</td><td>Pollo, salmón, ajo</td></tr>
+        <tr><td class="k">Coliflor</td><td>Horno 200°; también rallada como "arroz"</td><td>25 min</td><td>Dorada, no pálida: no la amontones</td><td>Carne, queso, curry</td></tr>
+        <tr><td class="k">Repollitos de Bruselas</td><td>Air fryer o horno, cortados al medio</td><td>15 min</td><td>Boca abajo para que caramelicen</td><td>Cerdo, panceta, almendras</td></tr>
+        <tr><td class="k">Repollo colorado</td><td>Crudo o braseado con vinagre</td><td>0 / 25 min</td><td>El vinagre le devuelve el color</td><td>Cerdo, pollo, manzana</td></tr>
+        <tr><td class="k">Nabo</td><td>Horno o puré</td><td>25 min</td><td>Reemplaza papa cuando querés volumen</td><td>Carne, guisos</td></tr>
+        <tr><td class="k">Rabanito</td><td>Crudo</td><td>0 min</td><td>En rodajas finas, con manteca y sal</td><td>Huevo, palta, atún</td></tr>
+        <tr><td class="k">Rúcula selvática</td><td>Cruda</td><td>0 min</td><td>Más intensa que la común</td><td>Carne, queso</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>02 · Verduras — frutos</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Verdura</th><th>Mejor así</th><th>Tiempo</th><th>Tip</th><th>Combina con</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Tomate</td><td>Crudo o al horno lento</td><td>0 / 30 min</td><td>Nunca en la heladera: pierde gusto</td><td>Huevo, queso, palta, atún</td></tr>
+        <tr><td class="k">Tomate cherry</td><td>Air fryer o horno hasta que revienten</td><td>10 min</td><td>Revientan y hacen su propia salsa</td><td>Pollo, muzzarella, albahaca</td></tr>
+        <tr><td class="k">Morrón</td><td>Horno, plancha o wok</td><td>20 / 6 min</td><td>Asado y pelado dura 5 días en oliva</td><td>Carne, huevo, pollo</td></tr>
+        <tr><td class="k">Berenjena</td><td>Horno o plancha</td><td>25 / 8 min</td><td>Sal 20 min antes y secá: menos aceite</td><td>Carne picada, queso, tomate</td></tr>
+        <tr><td class="k">Zucchini</td><td>Plancha, wok o en cintas crudo</td><td>6 min</td><td>En cintas con pelapapas = "fideos"</td><td>Camarones, pollo, ricota</td></tr>
+        <tr><td class="k">Zapallito</td><td>Relleno al horno o al vapor</td><td>30 / 8 min</td><td>Vaciarlo y rellenar con carne y queso</td><td>Carne, huevo, queso</td></tr>
+        <tr><td class="k">Pepino</td><td>Crudo</td><td>0 min</td><td>Sirve de base para untables</td><td>Salmón, queso crema, yogur</td></tr>
+        <tr><td class="k">Chaucha</td><td>Vapor 6 min y sartén con ajo</td><td>8 min</td><td>Corte de agua fría: quedan verdes</td><td>Huevo, carne, almendras</td></tr>
+        <tr><td class="k">Palmito</td><td>Crudo, escurrido</td><td>0 min</td><td>Salado: probá antes de sal</td><td>Atún, palta, huevo</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>02 · Verduras — raíces, bulbos y otras</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Verdura</th><th>Mejor así</th><th>Tiempo</th><th>Tip</th><th>Combina con</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Zanahoria</td><td>Cruda rallada, horno o wok</td><td>0 / 25 min</td><td>Al horno en bastones con comino</td><td>Pollo, cerdo, almendras</td></tr>
+        <tr><td class="k">Remolacha</td><td>Horno envuelta en papel</td><td>50 min</td><td>Al horno concentra; hervida se lava</td><td>Queso, huevo, pollo</td></tr>
+        <tr><td class="k">Cebolla</td><td>Base de todo; caramelizada a fuego bajo</td><td>3 / 25 min</td><td>Con paciencia, sin azúcar, se endulza sola</td><td>Todo</td></tr>
+        <tr><td class="k">Cebolla morada</td><td>Cruda en ensalada</td><td>0 min</td><td>10 min en agua con limón y no repite</td><td>Atún, carne, tomate</td></tr>
+        <tr><td class="k">Puerro</td><td>Sartén suave o horno</td><td>10 min</td><td>Lavalo abierto: siempre trae tierra</td><td>Pescado, huevo, ricota</td></tr>
+        <tr><td class="k">Ajo</td><td>Sartén 30 segundos</td><td>1 min</td><td>Si se quema, amarga todo: va último</td><td>Todo</td></tr>
+        <tr><td class="k">Apio</td><td>Crudo o base de guiso</td><td>0 min</td><td>Bastones para untables</td><td>Atún, queso crema, pollo</td></tr>
+        <tr><td class="k">Hinojo</td><td>Crudo fino o al horno</td><td>0 / 25 min</td><td>Al horno pierde el anís</td><td>Pescado, cerdo, naranja</td></tr>
+        <tr><td class="k">Champiñones</td><td>Sartén caliente sin sal hasta dorar</td><td>7 min</td><td>La sal al final o sueltan agua</td><td>Carne, huevo, queso</td></tr>
+        <tr><td class="k">Portobello</td><td>Relleno al horno, como base</td><td>18 min</td><td>Sirve de "pan" de hamburguesa</td><td>Queso, carne, espinaca</td></tr>
+        <tr><td class="k">Espárragos</td><td>Plancha o air fryer</td><td>6 min</td><td>Quebralos con la mano: se cortan solos</td><td>Huevo, salmón, parmesano</td></tr>
+        <tr><td class="k">Alcaucil</td><td>Hervido u horno</td><td>35 min</td><td>Los de frasco te ahorran todo</td><td>Pollo, huevo, limón</td></tr>
+        <tr><td class="k">Cebolla de verdeo</td><td>Cruda al final</td><td>0 min</td><td>La parte verde va cruda, la blanca cocida</td><td>Wok, huevo, pollo</td></tr>
+        <tr><td class="k">Brotes de soja</td><td>Wok 2 min</td><td>2 min</td><td>Van últimos, para que queden crocantes</td><td>Pollo, huevo, jengibre</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>02 · Qué método le va a cada verdura</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Método</th><th>Las mejores</th><th>Cómo</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Horno</td><td>Brócoli, coliflor, repollitos, zanahoria, remolacha, berenjena, morrón, cebolla, tomate cherry</td><td>200°, oliva, sal, placa sin amontonar. 20–25 min.</td></tr>
+        <tr><td class="k">Air fryer</td><td>Repollitos, brócoli, zucchini, morrón, espárragos, chips de kale, tomate cherry</td><td>190–200°, poco aceite, sacudir a la mitad. 10–15 min.</td></tr>
+        <tr><td class="k">Vapor</td><td>Brócoli, chaucha, coliflor, zanahoria, espárragos, zapallito</td><td>5–8 min y corte de frío para fijar el color.</td></tr>
+        <tr><td class="k">Plancha</td><td>Zucchini, berenjena, morrón, radicchio, espárragos, cebolla, portobello</td><td>Cortes de 1 cm, plancha bien caliente, sin mover.</td></tr>
+        <tr><td class="k">Wok</td><td>Repollo, brotes, morrón, zanahoria en juliana, cebolla de verdeo, brócoli, champiñones</td><td>Fuego máximo, todo cortado antes, movimiento constante. 5 min.</td></tr>
+        <tr><td class="k">Ensalada</td><td>Hojas, tomate, pepino, rabanito, zanahoria, repollo, hinojo, palmito, cebolla morada</td><td>Aderezo recién servido. Sal al final.</td></tr>
+        <tr><td class="k">Guiso</td><td>Zanahoria, apio, puerro, cebolla, nabo, repollo</td><td>Base: cebolla + zanahoria + apio, 8 min a fuego bajo.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>02 · Combinaciones de verduras que funcionan siempre</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Combo</th><th>Método</th><th>Va con</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Brócoli + ajo + almendras</td><td>Horno</td><td>Pollo, salmón</td></tr>
+        <tr><td class="k">Zucchini + berenjena + morrón</td><td>Plancha</td><td>Carne, queso</td></tr>
+        <tr><td class="k">Repollo + zanahoria + limón</td><td>Crudo</td><td>Cerdo, pollo</td></tr>
+        <tr><td class="k">Tomate + cebolla morada + albahaca</td><td>Crudo</td><td>Atún, huevo, muzzarella</td></tr>
+        <tr><td class="k">Espinaca + champiñones + ajo</td><td>Sartén</td><td>Huevo, carne</td></tr>
+        <tr><td class="k">Coliflor + curry + cebolla</td><td>Horno</td><td>Pollo, garbanzos</td></tr>
+        <tr><td class="k">Remolacha + rúcula + queso</td><td>Horno + crudo</td><td>Pollo, huevo</td></tr>
+        <tr><td class="k">Espárragos + limón + parmesano</td><td>Plancha</td><td>Huevo poché, salmón</td></tr>
+        <tr><td class="k">Chaucha + tomate cherry + almendras</td><td>Vapor + sartén</td><td>Merluza, pollo</td></tr>
+        <tr><td class="k">Repollitos + panceta + mostaza</td><td>Air fryer</td><td>Cerdo, carne</td></tr>
+        <tr><td class="k">Pepino + rabanito + eneldo</td><td>Crudo</td><td>Salmón, queso crema</td></tr>
+        <tr><td class="k">Morrón + cebolla + huevo</td><td>Sartén</td><td>Desayuno o cena</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- ============ CARBOS ============ -->
+  <div class="g" id="g-carb" hidden>
+    <h2>03 · Carbohidratos — la regla</h2>
+    <p class="note">Porción medida: <b>2 o 3 cucharadas</b>, solo en el almuerzo. En la cena no van. Si repetís el almuerzo, repetís proteína, no esto.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Carbo</th><th>Familia</th><th>Cuánto llena</th><th>Se prepara antes</th><th>Freezer</th><th>Va bien con</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Papa</td><td>Tubérculo</td><td>Alto</td><td>Sí, hervida y fría 2 días</td><td>Solo cocida, en puré</td><td>Carne, huevo, pescado</td></tr>
+        <tr><td class="k">Batata</td><td>Tubérculo</td><td>Muy alto</td><td>Sí, asada entera 3 días</td><td>Sí, en cubos asados</td><td>Cerdo, pollo</td></tr>
+        <tr><td class="k">Boniato</td><td>Tubérculo</td><td>Muy alto</td><td>Sí</td><td>Sí</td><td>Pollo, carne</td></tr>
+        <tr><td class="k">Zapallo (anco / kabutiá)</td><td>Según tu nutricionista, cuenta acá</td><td>Alto y liviano</td><td>Sí, asado en cubos</td><td>Sí, en cubos o puré</td><td>Pollo, cerdo, queso</td></tr>
+        <tr><td class="k">Arroz blanco</td><td>Cereal</td><td>Medio</td><td>Sí, 3 días en heladera</td><td>Sí, en porciones planas</td><td>Pollo, wok, pescado</td></tr>
+        <tr><td class="k">Arroz integral / yamaní</td><td>Cereal</td><td>Alto</td><td>Sí, aguanta 4 días</td><td>Sí</td><td>Carne, wok, huevo</td></tr>
+        <tr><td class="k">Quinoa</td><td>Pseudocereal</td><td>Alto (tiene proteína)</td><td>Sí, 4 días</td><td>Sí</td><td>Pollo, atún, verduras</td></tr>
+        <tr><td class="k">Avena</td><td>Cereal</td><td>Alto</td><td>Sí, remojada en yogur</td><td>No hace falta</td><td>Yogur, fruta (desayuno)</td></tr>
+        <tr><td class="k">Lentejas</td><td>Legumbre</td><td>Muy alto</td><td>Sí, 4 días</td><td>Sí, con su caldo</td><td>Carne, huevo, chorizo</td></tr>
+        <tr><td class="k">Garbanzos</td><td>Legumbre</td><td>Muy alto</td><td>Sí, o de lata</td><td>Sí</td><td>Pollo, atún, verduras</td></tr>
+        <tr><td class="k">Porotos</td><td>Legumbre</td><td>Muy alto</td><td>Sí</td><td>Sí</td><td>Carne, cerdo</td></tr>
+        <tr><td class="k">Choclo</td><td>Cereal</td><td>Medio</td><td>Sí, desgranado</td><td>Sí</td><td>Pollo, atún</td></tr>
+        <tr><td class="k">Fideos integrales</td><td>Cereal</td><td>Medio</td><td>Al momento</td><td>No</td><td>Carne picada, salsa</td></tr>
+        <tr><td class="k">Pan integral</td><td>Cereal</td><td>Bajo por porción</td><td>—</td><td>Sí, rebanado</td><td>Huevo, palta</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>03 · Ranking de saciedad (misma porción)</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th>Carbo</th><th>Por qué</th></tr></thead>
+      <tbody>
+        <tr><td class="k">1</td><td>Lentejas / porotos</td><td>Fibra + proteína propia. Los que más llenan.</td></tr>
+        <tr><td class="k">2</td><td>Garbanzos</td><td>Igual, y sirven fríos en ensalada.</td></tr>
+        <tr><td class="k">3</td><td>Quinoa</td><td>Aporta proteína; queda suelta y rinde.</td></tr>
+        <tr><td class="k">4</td><td>Batata / boniato</td><td>Volumen y dulzor sin postre.</td></tr>
+        <tr><td class="k">5</td><td>Arroz integral</td><td>Más fibra que el blanco, mismo uso.</td></tr>
+        <tr><td class="k">6</td><td>Papa</td><td>Llena, sobre todo fría en ensalada.</td></tr>
+        <tr><td class="k">7</td><td>Zapallo</td><td>Mucho volumen, muy liviano.</td></tr>
+        <tr><td class="k">8</td><td>Arroz blanco</td><td>El que menos aguanta hasta la noche.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>03 · Qué carbo con qué proteína</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Proteína</th><th>Primera opción</th><th>Segunda</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Carne roja</td><td>Papa asada</td><td>Lentejas</td></tr>
+        <tr><td class="k">Pollo</td><td>Zapallo asado</td><td>Quinoa</td></tr>
+        <tr><td class="k">Cerdo</td><td>Batata</td><td>Porotos</td></tr>
+        <tr><td class="k">Pescado blanco</td><td>Papa</td><td>Arroz</td></tr>
+        <tr><td class="k">Salmón</td><td>Quinoa</td><td>Arroz integral</td></tr>
+        <tr><td class="k">Atún</td><td>Garbanzos</td><td>Papa fría</td></tr>
+        <tr><td class="k">Huevos</td><td>Papa</td><td>Zapallo</td></tr>
+        <tr><td class="k">Queso</td><td>Zapallo</td><td>Arroz integral</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- ============ GRASAS ============ -->
+  <div class="g" id="g-gras" hidden>
+    <h2>04 · Grasas saludables</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Grasa</th><th>Porción orientativa</th><th>Cómo la usás</th><th>Va con</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Palta</td><td>½ unidad chica o ¼ grande</td><td>Pisada con limón y sal; en cubos; como "manteca" del desayuno</td><td>Huevo, atún, tomate, pollo</td></tr>
+        <tr><td class="k">Almendras</td><td>Un puñado chico (20–25 g, ~20 unidades)</td><td>Enteras, tostadas 5 min, o molidas para rebozar</td><td>Yogur, fruta, brócoli</td></tr>
+        <tr><td class="k">Castañas de cajú</td><td>Un puñado chico (20–25 g)</td><td>Enteras o en pasta; también en wok</td><td>Yogur, pollo al wok, fruta</td></tr>
+        <tr><td class="k">Aceite de oliva</td><td>1 cucharada por comida</td><td>Crudo sobre las verduras; también para sartén y horno</td><td>Todo</td></tr>
+        <tr><td class="k">Manteca</td><td>1 cucharadita (moderada)</td><td>Para pescado a la sartén, huevos, rabanitos</td><td>Huevo, pescado, verduras</td></tr>
+        <tr><td class="k">Semillas de chía</td><td>1 cucharada</td><td>En yogur; o pudding con leche deslactosada (2 h)</td><td>Yogur, fruta</td></tr>
+        <tr><td class="k">Semillas de lino</td><td>1 cucharada, molidas</td><td>Enteras pasan de largo: molelas</td><td>Yogur, panqueques</td></tr>
+        <tr><td class="k">Semillas de girasol / zapallo</td><td>1 cucharada</td><td>Tostadas 3 min en sartén seca</td><td>Ensaladas, yogur</td></tr>
+        <tr><td class="k">Sésamo</td><td>1 cucharada</td><td>Sobre wok o pescado</td><td>Pollo, atún, brócoli</td></tr>
+        <tr><td class="k">Coco rallado</td><td>1–2 cucharadas</td><td>En panqueques, rebozados y yogur</td><td>Yogur, fruta, pollo</td></tr>
+        <tr><td class="k">Harina de almendras</td><td>2–3 cucharadas por preparación</td><td>Panqueques, muffins, rebozados</td><td>Huevo, fruta</td></tr>
+        <tr><td class="k">Manteca de maní / almendra</td><td>1 cucharada</td><td>Sin azúcar agregada. En yogur o con manzana.</td><td>Manzana, yogur</td></tr>
+        <tr><td class="k">Queso crema entero</td><td>1–2 cucharadas</td><td>Base de aderezos, untables</td><td>Pepino, salmón, tomate</td></tr>
+        <tr><td class="k">Yema de huevo</td><td>Va incluida</td><td>No la tires: es la grasa del huevo</td><td>Todo</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>04 · Cómo meter la grasa en cada comida</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Comida</th><th>Movimiento</th><th>Ejemplos</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Desayuno</td><td>Palta, frutos secos o manteca acompañando la proteína</td><td>Huevo + palta · Yogur + almendras · Panqueque de harina de almendras</td></tr>
+        <tr><td class="k">Almuerzo</td><td>1 cda de oliva sobre las verduras</td><td>Ensalada con oliva y limón · Brócoli al horno con oliva</td></tr>
+        <tr><td class="k">Cena</td><td>Oliva crudo o palta en la ensalada</td><td>Pollo + ensalada con palta · Pescado con manteca y limón</td></tr>
+        <tr><td class="k">Merienda</td><td>Frutos secos junto a la fruta</td><td>Manzana + almendras · Yogur + castañas · Chocolate amargo</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Aceitunas y nueces quedan fuera por gusto tuyo. Reemplazos directos: aceitunas → palta o alcaparras · nueces → almendras o castañas de cajú.</p>
+  </div>
+
+  <!-- ============ FRUTAS ============ -->
+  <div class="g" id="g-frut" hidden>
+    <h2>05 · Frutas prioritarias</h2>
+    <p class="note">Estas ocho son las que te indicó priorizar por menor impacto glucémico. Van en desayuno y merienda. En la cena, no.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fruta</th><th>Porción</th><th>Cuándo</th><th>Cómo la usás</th><th>Combina con</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Manzana</td><td>1 unidad</td><td>Desayuno · Merienda</td><td>Cruda en gajos, rallada en yogur, asada con canela</td><td>Almendras, queso, manteca de maní, canela</td></tr>
+        <tr><td class="k">Kiwi</td><td>1–2 unidades</td><td>Desayuno · Merienda</td><td>Cortado al medio con cucharita; en cubos sobre yogur</td><td>Yogur griego, ricota, semillas</td></tr>
+        <tr><td class="k">Frutillas</td><td>1 taza</td><td>Desayuno · Merienda</td><td>Crudas; pisadas como salsa; con ricota</td><td>Yogur, ricota, chocolate amargo, almendras</td></tr>
+        <tr><td class="k">Arándanos</td><td>½ taza</td><td>Desayuno · Merienda</td><td>Crudos; en panqueques; congelados en yogur</td><td>Yogur, panqueques, chía</td></tr>
+        <tr><td class="k">Durazno</td><td>1 unidad</td><td>Desayuno · Merienda</td><td>Crudo; grillado 3 min; con ricota</td><td>Ricota, yogur, almendras</td></tr>
+        <tr><td class="k">Naranja</td><td>1 unidad</td><td>Desayuno · Merienda</td><td>En gajos (entera, no jugo)</td><td>Yogur, hinojo, castañas</td></tr>
+        <tr><td class="k">Uvas</td><td>Un puñado</td><td>Desayuno · Merienda</td><td>Frescas; congeladas son un caramelo</td><td>Queso, yogur, almendras</td></tr>
+        <tr><td class="k">Ciruelas</td><td>1–2 unidades</td><td>Desayuno · Merienda</td><td>Crudas; asadas con canela</td><td>Yogur, ricota, castañas</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>05 · Regla de combinación</h2>
+    <p class="note">La fruta sola sube más rápido. Siempre va acompañada de proteína o grasa: eso amortigua. En este cuaderno nunca vas a ver una fruta sola.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fruta</th><th>Desayuno tipo</th><th>Merienda tipo</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Manzana</td><td>Ricota + manzana rallada + canela</td><td>Manzana + almendras</td></tr>
+        <tr><td class="k">Kiwi</td><td>Omelette de queso + kiwi</td><td>Yogur griego + kiwi</td></tr>
+        <tr><td class="k">Frutillas</td><td>Yogur griego + frutillas + almendras</td><td>Frutillas + chocolate amargo</td></tr>
+        <tr><td class="k">Arándanos</td><td>Panqueques de almendras + arándanos</td><td>Yogur + arándanos + chía</td></tr>
+        <tr><td class="k">Durazno</td><td>Ricota + durazno + castañas</td><td>Durazno + almendras</td></tr>
+        <tr><td class="k">Naranja</td><td>Huevos revueltos + gajos de naranja</td><td>Naranja + castañas de cajú</td></tr>
+        <tr><td class="k">Uvas</td><td>Queso + uvas + té</td><td>Uvas congeladas + almendras</td></tr>
+        <tr><td class="k">Ciruelas</td><td>Yogur griego + ciruela + semillas</td><td>Ciruela + castañas</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="panel" id="p-ideas" role="tabpanel">
+  <div class="row" style="gap:6px">
+    <button class="chip" data-i="D" aria-pressed="true">Desayunos</button>
+    <button class="chip" data-i="A" aria-pressed="false">Almuerzos</button>
+    <button class="chip" data-i="C" aria-pressed="false">Cenas</button>
+    <button class="chip" data-i="M" aria-pressed="false">Meriendas</button>
+  </div>
+  <div style="margin-top:10px"><input type="search" id="iq" placeholder="Buscá un ingrediente: pollo, kiwi, zucchini, atún…" aria-label="Buscar ideas"></div>
+  <div class="count" id="iCount"></div>
+  <ol class="ideas" id="iList"></ol>
+</section>
+
+<section class="panel" id="p-recetas" role="tabpanel">
+  <p class="note">Cada ficha te dice si va al freezer, si se lleva, si es económica, si es rápida y si sirve para un día de estudio (poca cocina, mucha cabeza libre).</p>
+  <div class="row" style="gap:6px">
+    <button class="chip" data-r="freezer" aria-pressed="false">Freezer</button>
+    <button class="chip" data-r="llevar" aria-pressed="false">Para llevar</button>
+    <button class="chip" data-r="economica" aria-pressed="false">Económica</button>
+    <button class="chip" data-r="rapida" aria-pressed="false">Rápida</button>
+    <button class="chip" data-r="estudiar" aria-pressed="false">Para estudiar</button>
+  </div>
+  <div class="row" style="gap:6px;margin-top:6px">
+    <button class="chip" data-rc="Desayuno" aria-pressed="false">Desayuno</button>
+    <button class="chip" data-rc="Almuerzo" aria-pressed="false">Almuerzo</button>
+    <button class="chip" data-rc="Cena" aria-pressed="false">Cena</button>
+    <button class="chip" data-rc="Merienda" aria-pressed="false">Merienda</button>
+    <button class="chip" data-rc="Base" aria-pressed="false">Bases y salsas</button>
+  </div>
+  <div style="margin-top:10px"><input type="search" id="rq" placeholder="Buscá una receta o un ingrediente…" aria-label="Buscar recetas"></div>
+  <div class="count" id="rCount"></div>
+  <div id="rList"></div>
+</section>
+
+<section class="panel" id="p-mias" role="tabpanel">
+  <h2>Tus recetas</h2>
+  <p class="note">Se guardan en este dispositivo y siguen acá la próxima vez que abras el cuaderno. El sistema está pensado para que crezca: agregá lo que te salga bien.</p>
+  <div class="card">
+    <label class="f" for="mn">Nombre</label>
+    <input type="text" id="mn" placeholder="Ej: Tortilla de zucchini de la abuela">
+    <div class="grid2">
+      <div><label class="f" for="mt">Tiempo</label><input type="text" id="mt" placeholder="25 min"></div>
+      <div><label class="f" for="md">Dificultad</label>
+        <select id="md"><option>Fácil</option><option>Media</option><option>Alta</option></select></div>
+      <div><label class="f" for="mc">Comida</label>
+        <select id="mc"><option>Desayuno</option><option>Almuerzo</option><option>Cena</option><option>Merienda</option><option>Base</option></select></div>
+    </div>
+    <label class="f" for="mi">Ingredientes (uno por línea)</label>
+    <textarea id="mi" placeholder="2 huevos&#10;1 zucchini&#10;50 g de queso"></textarea>
+    <label class="f" for="mp">Paso a paso (uno por línea)</label>
+    <textarea id="mp" placeholder="Rallar el zucchini y exprimirlo&#10;Batir los huevos…"></textarea>
+    <label class="f">Etiquetas</label>
+    <div class="row" style="gap:6px">
+      <button class="chip" data-m="freezer" aria-pressed="false">Freezer</button>
+      <button class="chip" data-m="llevar" aria-pressed="false">Para llevar</button>
+      <button class="chip" data-m="economica" aria-pressed="false">Económica</button>
+      <button class="chip" data-m="rapida" aria-pressed="false">Rápida</button>
+      <button class="chip" data-m="estudiar" aria-pressed="false">Para estudiar</button>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="act" id="mSave">Guardar receta</button>
+      <span class="kv" id="mMsg"></span>
+    </div>
+  </div>
+  <div class="count" id="mCount"></div>
+  <div id="mList"></div>
+</section>
+
+<section class="panel" id="p-extras" role="tabpanel">
+  <div class="row" style="gap:6px;margin-bottom:4px">
+    <button class="chip" data-e="super" aria-pressed="true">Súper</button>
+    <button class="chip" data-e="cond" aria-pressed="false">Condimentos y salsas</button>
+    <button class="chip" data-e="metodos" aria-pressed="false">Métodos</button>
+    <button class="chip" data-e="prep" aria-pressed="false">Meal prep</button>
+    <button class="chip" data-e="tiempo" aria-pressed="false">Por tiempo</button>
+    <button class="chip" data-e="situa" aria-pressed="false">Situaciones</button>
+  </div>
+
+  <!-- SÚPER -->
+  <div class="e" id="e-super">
+    <h2>Lista inteligente de súper</h2>
+    <p class="note">Comprá por columnas, no por receta. Si tenés una cosa de cada columna, siempre podés armar una comida.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Columna</th><th>Elegí 2 o 3 de acá</th><th>Cada cuánto</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Proteína fresca</td><td>Pechuga · carne picada · bife · merluza · cerdo · pollo con hueso</td><td>Semanal</td></tr>
+        <tr><td class="k">Proteína de emergencia</td><td>Huevos (1 maple) · atún · caballa · sardinas · jamón · queso</td><td>Quincenal</td></tr>
+        <tr><td class="k">Hojas</td><td>Lechuga · rúcula · espinaca · repollo</td><td>Semanal</td></tr>
+        <tr><td class="k">Verduras duras</td><td>Brócoli · coliflor · zanahoria · zapallo · cebolla · morrón</td><td>Semanal (aguantan)</td></tr>
+        <tr><td class="k">Verduras de plancha</td><td>Zucchini · berenjena · champiñones · tomate</td><td>Semanal</td></tr>
+        <tr><td class="k">Fruta</td><td>Manzana · kiwi · naranja · frutillas · arándanos · durazno · uvas · ciruela</td><td>Semanal</td></tr>
+        <tr><td class="k">Grasa</td><td>Palta · almendras · castañas · oliva · manteca · semillas</td><td>Quincenal</td></tr>
+        <tr><td class="k">Carbo</td><td>Papa · batata · arroz · lentejas · garbanzos · quinoa</td><td>Mensual</td></tr>
+        <tr><td class="k">Lácteo</td><td>Yogur griego · ricota · leche deslactosada · queso crema</td><td>Semanal</td></tr>
+        <tr><td class="k">Vicio permitido</td><td>Chocolate amargo 70%+ · barritas con fruta</td><td>Mensual</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Comprar siempre (nunca puede faltar)</h2>
+    <ul class="tick">
+      <li>Huevos — el comodín de las tres comidas</li>
+      <li>Aceite de oliva</li>
+      <li>Cebolla y ajo — base de todo lo cocinado</li>
+      <li>Limón — salva ensaladas, pescados y paltas</li>
+      <li>Atún o caballa al natural — cena en 3 minutos</li>
+      <li>Queso de rallar</li>
+      <li>Yogur griego</li>
+      <li>Almendras</li>
+      <li>Sal gruesa, pimienta, orégano, pimentón, comino</li>
+      <li>Vinagre de manzana</li>
+      <li>Mostaza</li>
+      <li>Tomate perita en lata (salsa exprés sin azúcar)</li>
+    </ul>
+
+    <h2>Freezer — el inventario ideal</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Qué</th><th>Para qué te salva</th><th>Dura</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Pollo desmechado en porciones</td><td>Almuerzo o cena en 5 min</td><td>3 meses</td></tr>
+        <tr><td class="k">Medallones de carne picada</td><td>Cena directa a la plancha</td><td>3 meses</td></tr>
+        <tr><td class="k">Albóndigas crudas</td><td>Al horno sin descongelar</td><td>3 meses</td></tr>
+        <tr><td class="k">Milanesas rebozadas en almendra</td><td>Air fryer, 14 min</td><td>2 meses</td></tr>
+        <tr><td class="k">Salsa de tomate casera</td><td>Base de todo</td><td>3 meses</td></tr>
+        <tr><td class="k">Boloñesa</td><td>Sobre zucchini o berenjena</td><td>3 meses</td></tr>
+        <tr><td class="k">Muffins de huevo</td><td>Desayuno del día que llegás tarde</td><td>1 mes</td></tr>
+        <tr><td class="k">Brócoli y chaucha blanqueados</td><td>Verdura cuando no hay verdura</td><td>6 meses</td></tr>
+        <tr><td class="k">Zapallo en cubos asado</td><td>Carbo del almuerzo listo</td><td>3 meses</td></tr>
+        <tr><td class="k">Arroz cocido en bolsas planas</td><td>2 cucharadas al toque</td><td>2 meses</td></tr>
+        <tr><td class="k">Lentejas cocidas</td><td>Ensalada o guiso</td><td>3 meses</td></tr>
+        <tr><td class="k">Frutillas y arándanos congelados</td><td>Yogur de merienda todo el año</td><td>6 meses</td></tr>
+        <tr><td class="k">Caldo casero en cubitera</td><td>Levanta cualquier verdura</td><td>3 meses</td></tr>
+        <tr><td class="k">Pescado porcionado</td><td>Cena de proteína seria</td><td>2 meses</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Heladera — el inventario ideal</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Estante</th><th>Qué vive ahí</th><th>Nota</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Puerta</td><td>Huevos, mostaza, aderezos, oliva de uso diario</td><td>Los huevos duran 3 semanas</td></tr>
+        <tr><td class="k">Estante alto</td><td>Yogur griego, ricota, queso crema, leche deslactosada</td><td>Ricota: 4 días abierta</td></tr>
+        <tr><td class="k">Estante medio</td><td>Fiambres, quesos, huevos duros ya hechos</td><td>Huevos duros: 5 días con cáscara</td></tr>
+        <tr><td class="k">Estante bajo</td><td>Carne y pescado crudos, en la parte más fría</td><td>Siempre abajo: no gotean sobre nada</td></tr>
+        <tr><td class="k">Cajón</td><td>Hojas lavadas y secas con papel, zanahoria, morrón, pepino</td><td>El papel absorbe el agua y duran el doble</td></tr>
+        <tr><td class="k">Afuera</td><td>Tomate, manzana, banana, cebolla, ajo, papa, batata</td><td>El tomate en la heladera pierde sabor</td></tr>
+        <tr><td class="k">Táper de guardia</td><td>Verduras asadas, pollo cocido, huevos duros</td><td>Domingo a la noche: siempre lleno</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- CONDIMENTOS -->
+  <div class="e" id="e-cond" hidden>
+    <h2>Condimentos que combinan con cada proteína</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Proteína</th><th>Va siempre</th><th>Va bien</th><th>Arriesgado (y bueno)</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Carne roja</td><td>Sal gruesa, pimienta, chimichurri</td><td>Ajo, romero, pimentón ahumado</td><td>Café molido + comino en el sellado</td></tr>
+        <tr><td class="k">Cerdo</td><td>Sal, ajo, limón</td><td>Comino, orégano, mostaza</td><td>Canela + pimentón</td></tr>
+        <tr><td class="k">Pollo</td><td>Sal, pimienta, limón</td><td>Orégano, pimentón, ajo, tomillo</td><td>Curry + yogur como marinada</td></tr>
+        <tr><td class="k">Pescado blanco</td><td>Sal, limón, oliva</td><td>Perejil, ajo, laurel</td><td>Manteca + alcaparras</td></tr>
+        <tr><td class="k">Salmón</td><td>Sal, pimienta, limón</td><td>Eneldo, mostaza, sésamo</td><td>Jengibre + soja</td></tr>
+        <tr><td class="k">Atún</td><td>Limón, oliva</td><td>Cebolla, perejil, mostaza</td><td>Jengibre rallado</td></tr>
+        <tr><td class="k">Huevos</td><td>Sal, pimienta</td><td>Cebolla de verdeo, orégano, pimentón</td><td>Comino + limón</td></tr>
+        <tr><td class="k">Queso</td><td>Orégano, pimienta</td><td>Ají molido, oliva</td><td>Miel de… no. Pimentón ahumado.</td></tr>
+        <tr><td class="k">Ricota</td><td>Sal, pimienta, ralladura de limón</td><td>Nuez moscada, hierbas</td><td>Canela (versión dulce con fruta)</td></tr>
+        <tr><td class="k">Legumbres</td><td>Comino, laurel</td><td>Pimentón, ajo, perejil</td><td>Curry + jengibre</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Salsas saludables (todas sin azúcar agregada)</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Salsa</th><th>Cómo se hace</th><th>Dura</th><th>Va con</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Chimichurri</td><td>Perejil, ajo, orégano, ají molido, vinagre, oliva</td><td>2 semanas</td><td>Carne, pollo, huevo</td></tr>
+        <tr><td class="k">Salsa de tomate casera</td><td>Tomate perita, cebolla, ajo, oliva, 25 min a fuego bajo</td><td>5 días / 3 meses freezer</td><td>Todo</td></tr>
+        <tr><td class="k">Yogur y limón</td><td>Yogur griego + limón + sal + ajo rallado</td><td>4 días</td><td>Pollo, verduras al horno</td></tr>
+        <tr><td class="k">Salsa verde de yogur</td><td>Yogur + perejil + cebolla de verdeo + limón</td><td>3 días</td><td>Pescado, pollo</td></tr>
+        <tr><td class="k">Guacamole simple</td><td>Palta, limón, sal, cebolla, tomate</td><td>1 día</td><td>Huevo, carne, pollo</td></tr>
+        <tr><td class="k">Salsa criolla</td><td>Tomate, cebolla, morrón, vinagre, oliva</td><td>3 días</td><td>Carne, pescado</td></tr>
+        <tr><td class="k">Pesto de albahaca con almendras</td><td>Albahaca, almendras, ajo, parmesano, oliva</td><td>1 semana</td><td>Pollo, zucchini, huevo</td></tr>
+        <tr><td class="k">Salsa de champiñones</td><td>Champiñones, cebolla, un toque de queso crema</td><td>3 días</td><td>Carne, pollo</td></tr>
+        <tr><td class="k">Mostaza y eneldo</td><td>Mostaza, yogur, eneldo, limón</td><td>5 días</td><td>Salmón, cerdo</td></tr>
+        <tr><td class="k">Salsa de morrón asado</td><td>Morrón asado, ajo, oliva, licuado</td><td>5 días</td><td>Pollo, huevo, pescado</td></tr>
+        <tr><td class="k">Ricota batida</td><td>Ricota, oliva, limón, sal, batida hasta cremosa</td><td>3 días</td><td>Verduras al horno</td></tr>
+        <tr><td class="k">Curry de coco liviano</td><td>Leche de coco, curry, jengibre, cebolla</td><td>4 días</td><td>Pollo, coliflor</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Aderezos para ensalada (frasco, agitar, listo)</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Aderezo</th><th>Proporción</th><th>Va con</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Clásico</td><td>3 oliva : 1 limón : sal</td><td>Todo</td></tr>
+        <tr><td class="k">Mostaza</td><td>3 oliva : 1 vinagre : 1 cdita mostaza</td><td>Hojas amargas, cerdo</td></tr>
+        <tr><td class="k">César liviano</td><td>Yogur griego + parmesano + limón + mostaza + ajo</td><td>Lechuga, pollo</td></tr>
+        <tr><td class="k">Oriental</td><td>Oliva + soja + jengibre + sésamo</td><td>Repollo, brotes, pollo</td></tr>
+        <tr><td class="k">Palta cremosa</td><td>Palta + limón + agua + sal, licuado</td><td>Tomate, huevo</td></tr>
+        <tr><td class="k">Hierbas</td><td>Oliva + vinagre de manzana + orégano + ajo</td><td>Tomate, queso</td></tr>
+        <tr><td class="k">Yogur y pepino</td><td>Yogur + pepino rallado escurrido + menta</td><td>Carne, pollo</td></tr>
+        <tr><td class="k">Cítrico</td><td>Oliva + naranja exprimida + mostaza</td><td>Hinojo, pescado, hojas</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- MÉTODOS -->
+  <div class="e" id="e-metodos" hidden>
+    <h2>Air fryer</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Qué</th><th>Temp</th><th>Tiempo</th><th>Nota</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Pechuga en tiras</td><td>200°</td><td>12 min</td><td>Sacudir a los 6</td></tr>
+        <tr><td class="k">Milanesa de pollo con almendra</td><td>200°</td><td>12 min</td><td>Rociar con oliva</td></tr>
+        <tr><td class="k">Alitas</td><td>200°</td><td>20 min</td><td>Sin aceite, ya tienen</td></tr>
+        <tr><td class="k">Salmón</td><td>190°</td><td>9 min</td><td>Piel hacia abajo</td></tr>
+        <tr><td class="k">Repollitos de Bruselas</td><td>200°</td><td>13 min</td><td>Al medio, boca abajo</td></tr>
+        <tr><td class="k">Brócoli</td><td>190°</td><td>10 min</td><td>Poco aceite o se quema</td></tr>
+        <tr><td class="k">Zapallo en cubos</td><td>190°</td><td>15 min</td><td>Carbo del almuerzo</td></tr>
+        <tr><td class="k">Batata en bastones</td><td>200°</td><td>16 min</td><td>Porción medida, ojo</td></tr>
+        <tr><td class="k">Provoleta</td><td>200°</td><td>6 min</td><td>Con orégano</td></tr>
+        <tr><td class="k">Jamón crudo crocante</td><td>180°</td><td>3 min</td><td>Se rompe como chip</td></tr>
+        <tr><td class="k">Huevos endiablados… no. Tomate cherry</td><td>190°</td><td>8 min</td><td>Revientan y se hacen salsa</td></tr>
+        <tr><td class="k">Chips de kale</td><td>160°</td><td>5 min</td><td>Mirá a los 3, vuelan</td></tr>
+        <tr><td class="k">Berenjena en rodajas</td><td>200°</td><td>12 min</td><td>Salar y secar antes</td></tr>
+        <tr><td class="k">Muslos de pollo</td><td>190°</td><td>22 min</td><td>Dar vuelta a los 12</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Horno</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Qué</th><th>Temp</th><th>Tiempo</th><th>Nota</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Bandeja completa: pollo + verduras</td><td>200°</td><td>35 min</td><td>Verduras duras abajo, pollo arriba</td></tr>
+        <tr><td class="k">Pescado en papel</td><td>190°</td><td>15 min</td><td>Con limón, puerro y oliva</td></tr>
+        <tr><td class="k">Zapallitos rellenos</td><td>180°</td><td>30 min</td><td>Carne picada + queso</td></tr>
+        <tr><td class="k">Berenjenas a la parmesana sin rebozar</td><td>190°</td><td>30 min</td><td>Capas de berenjena, salsa y queso</td></tr>
+        <tr><td class="k">Frittata en fuente</td><td>180°</td><td>22 min</td><td>Se corta en porciones para llevar</td></tr>
+        <tr><td class="k">Muffins de huevo</td><td>180°</td><td>18 min</td><td>Rinde 12, freezan</td></tr>
+        <tr><td class="k">Peceto</td><td>160°</td><td>70 min</td><td>Tapado, luego frío y fino</td></tr>
+        <tr><td class="k">Verduras asadas mixtas</td><td>200°</td><td>25 min</td><td>Sin amontonar: doran, no hierven</td></tr>
+        <tr><td class="k">Coliflor entera</td><td>200°</td><td>45 min</td><td>Pincelada con oliva y pimentón</td></tr>
+        <tr><td class="k">Portobellos rellenos</td><td>190°</td><td>18 min</td><td>Espinaca + queso</td></tr>
+        <tr><td class="k">Tomates lentos</td><td>140°</td><td>60 min</td><td>Dulces sin azúcar</td></tr>
+        <tr><td class="k">Tarta sin masa</td><td>180°</td><td>30 min</td><td>Huevo + verdura + queso</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Plancha</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Qué</th><th>Tiempo</th><th>Regla</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Bife</td><td>4+4 min</td><td>Plancha humeando, no lo toques hasta darlo vuelta</td></tr>
+        <tr><td class="k">Pechuga en mariposa</td><td>4+4 min</td><td>Abierta al medio cocina parejo</td></tr>
+        <tr><td class="k">Zucchini y berenjena</td><td>3+3 min</td><td>Rodajas de 1 cm, aceite en la verdura no en la plancha</td></tr>
+        <tr><td class="k">Provoleta</td><td>2+2 min</td><td>Sin aceite</td></tr>
+        <tr><td class="k">Atún fresco</td><td>1+1 min</td><td>Rosado al centro o es una suela</td></tr>
+        <tr><td class="k">Camarones</td><td>3 min</td><td>Se curvan = listos</td></tr>
+        <tr><td class="k">Radicchio / endivias</td><td>4 min</td><td>Al medio, boca abajo</td></tr>
+        <tr><td class="k">Durazno (merienda)</td><td>3 min</td><td>Al medio, con ricota después</td></tr>
+        <tr><td class="k">Portobello</td><td>4+4 min</td><td>Sombrero abajo primero</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Wok</h2>
+    <p class="note">Regla única: todo cortado y al lado del fuego antes de prender. El wok no espera a nadie. Orden: aceite → proteína (y sacar) → verduras duras → verduras blandas → proteína de vuelta → salsa → verdeo.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Wok</th><th>Proteína</th><th>Verduras</th><th>Salsa</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Clásico</td><td>Pollo en cubos</td><td>Brócoli, morrón, cebolla</td><td>Soja + jengibre</td></tr>
+        <tr><td class="k">Oriental de carne</td><td>Carne en tiras</td><td>Repollo, zanahoria, brotes</td><td>Soja + ajo</td></tr>
+        <tr><td class="k">Cajú</td><td>Pollo</td><td>Morrón, verdeo</td><td>Soja + castañas de cajú</td></tr>
+        <tr><td class="k">Camarones</td><td>Camarones</td><td>Zucchini, ajo</td><td>Oliva + limón</td></tr>
+        <tr><td class="k">Huevo revuelto al wok</td><td>Huevo</td><td>Repollo, verdeo, zanahoria</td><td>Sésamo</td></tr>
+        <tr><td class="k">Cerdo agridulce sin azúcar</td><td>Cerdo en tiras</td><td>Morrón, cebolla</td><td>Vinagre + tomate</td></tr>
+        <tr><td class="k">Verde</td><td>Pollo</td><td>Chaucha, brócoli, espárragos</td><td>Ajo + oliva</td></tr>
+        <tr><td class="k">Picante</td><td>Carne</td><td>Morrón, cebolla, champiñones</td><td>Ají molido + soja</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- MEAL PREP -->
+  <div class="e" id="e-prep" hidden>
+    <h2>Meal prep — el domingo de 90 minutos</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Min</th><th>Qué hacés</th><th>Te rinde</th></tr></thead>
+      <tbody>
+        <tr><td class="k">0–5</td><td>Prendés el horno a 200° y ponés a hervir agua con 6 huevos</td><td>Base de todo</td></tr>
+        <tr><td class="k">5–20</td><td>Cortás verduras duras (brócoli, zapallo, zanahoria, morrón, cebolla) y las mandás en dos bandejas</td><td>Verdura para 4 comidas</td></tr>
+        <tr><td class="k">20–30</td><td>Hervís pollo con laurel para desmechar</td><td>3 porciones</td></tr>
+        <tr><td class="k">30–45</td><td>Salsa de tomate casera a fuego bajo</td><td>1 semana</td></tr>
+        <tr><td class="k">45–55</td><td>Cocinás un carbo (lentejas, quinoa o arroz)</td><td>4 almuerzos de 3 cdas</td></tr>
+        <tr><td class="k">55–70</td><td>Lavás y secás hojas; guardás con papel</td><td>Ensalada instantánea</td></tr>
+        <tr><td class="k">70–80</td><td>Muffins de huevo al horno</td><td>Desayunos de la semana</td></tr>
+        <tr><td class="k">80–90</td><td>Porcionás y etiquetás con fecha</td><td>La parte que no se saltea</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Bloques listos y en qué se convierten</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Bloque</th><th>Lunes</th><th>Miércoles</th><th>Viernes</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Pollo desmechado</td><td>Ensalada con palta</td><td>Relleno de zapallitos</td><td>Wok con repollo</td></tr>
+        <tr><td class="k">Verduras asadas</td><td>Guarnición de bife</td><td>Frittata</td><td>Con huevo poché</td></tr>
+        <tr><td class="k">Salsa de tomate</td><td>Sobre berenjenas</td><td>Huevos al plato</td><td>Con carne picada</td></tr>
+        <tr><td class="k">Huevos duros</td><td>Desayuno con palta</td><td>Ensalada de atún</td><td>Cena rápida</td></tr>
+        <tr><td class="k">Lentejas</td><td>3 cdas con carne</td><td>Ensalada tibia</td><td>Guiso</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Reglas de táper</h2>
+    <ul class="tick">
+      <li>Etiqueta con fecha, siempre. La memoria miente.</li>
+      <li>Bolsas planas en el freezer: se apilan y descongelan en la mitad de tiempo.</li>
+      <li>Nunca congeles algo tibio: baja la temperatura de todo el freezer.</li>
+      <li>Aderezo aparte, en un frasquito chico. Si no, la ensalada llega muerta.</li>
+      <li>Congelá en porciones individuales, no en un bloque de 1 kilo.</li>
+      <li>Lo cocido dura 3–4 días en heladera. Después, freezer o chau.</li>
+      <li>Descongelá en la heladera la noche anterior, no en la mesada.</li>
+    </ul>
+  </div>
+
+  <!-- TIEMPO -->
+  <div class="e" id="e-tiempo" hidden>
+    <h2>5 minutos</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Qué</th><th>Comida</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Yogur griego + frutillas + almendras</td><td>Desayuno / Merienda</td></tr>
+        <tr><td class="k">Rollitos de jamón y queso + tomate</td><td>Desayuno</td></tr>
+        <tr><td class="k">Atún + palta + limón</td><td>Almuerzo / Cena</td></tr>
+        <tr><td class="k">Huevos revueltos + queso</td><td>Desayuno / Cena</td></tr>
+        <tr><td class="k">Caballa + cebolla morada + perejil</td><td>Cena</td></tr>
+        <tr><td class="k">Ricota + kiwi + semillas</td><td>Desayuno</td></tr>
+        <tr><td class="k">Queso a la plancha + rúcula</td><td>Cena</td></tr>
+        <tr><td class="k">Huevos duros (ya hechos) + palta</td><td>Desayuno</td></tr>
+        <tr><td class="k">Manzana + almendras</td><td>Merienda</td></tr>
+        <tr><td class="k">Pollo desmechado + guacamole</td><td>Cena</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>10 minutos</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Qué</th><th>Comida</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Omelette de jamón y queso + ensalada</td><td>Desayuno / Cena</td></tr>
+        <tr><td class="k">Camarones al ajillo + zucchini en cintas</td><td>Cena</td></tr>
+        <tr><td class="k">Bife de lomo + rúcula</td><td>Cena</td></tr>
+        <tr><td class="k">Panqueques de harina de almendras + arándanos</td><td>Desayuno</td></tr>
+        <tr><td class="k">Ensalada de atún, huevo y palta</td><td>Almuerzo</td></tr>
+        <tr><td class="k">Espinaca salteada + huevos poché</td><td>Cena</td></tr>
+        <tr><td class="k">Milanesa de pollo en air fryer (congelada)</td><td>Cena</td></tr>
+        <tr><td class="k">Champiñones salteados + provoleta</td><td>Cena</td></tr>
+        <tr><td class="k">Wok exprés de pollo y repollo</td><td>Cena</td></tr>
+        <tr><td class="k">Frittata en sartén de espinaca</td><td>Almuerzo / Cena</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>20 minutos</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Qué</th><th>Comida</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Pechuga a la plancha + brócoli al vapor + 3 cdas de arroz</td><td>Almuerzo</td></tr>
+        <tr><td class="k">Salmón al horno + espárragos</td><td>Cena</td></tr>
+        <tr><td class="k">Albóndigas al horno + ensalada</td><td>Cena</td></tr>
+        <tr><td class="k">Merluza en papel + zanahoria</td><td>Cena</td></tr>
+        <tr><td class="k">Tortilla de zucchini</td><td>Almuerzo</td></tr>
+        <tr><td class="k">Wok de carne y verduras + 2 cdas de arroz</td><td>Almuerzo</td></tr>
+        <tr><td class="k">Alitas en air fryer + apio</td><td>Cena</td></tr>
+        <tr><td class="k">Muffins de huevo</td><td>Desayuno (rinden 12)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>30 minutos</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Qué</th><th>Comida</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Bandeja de pollo + verduras al horno + 3 cdas de zapallo</td><td>Almuerzo</td></tr>
+        <tr><td class="k">Zapallitos rellenos de carne y queso</td><td>Almuerzo / Cena</td></tr>
+        <tr><td class="k">Berenjenas a la parmesana sin rebozar</td><td>Cena</td></tr>
+        <tr><td class="k">Tarta sin masa de espinaca y queso</td><td>Almuerzo</td></tr>
+        <tr><td class="k">Milanesas de nalga con almendra al horno + ensalada</td><td>Almuerzo</td></tr>
+        <tr><td class="k">Pollo al curry con coliflor</td><td>Cena</td></tr>
+        <tr><td class="k">Coliflor entera al horno + peceto frío</td><td>Almuerzo</td></tr>
+        <tr><td class="k">Frittata de verduras asadas del domingo</td><td>Almuerzo</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- SITUACIONES -->
+  <div class="e" id="e-situa" hidden>
+    <h2>Económicas</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Plato</th><th>Por qué es barato</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Tortilla de acelga o zucchini</td><td>Huevo + verdura de estación</td></tr>
+        <tr><td class="k">Caballa con cebolla y limón</td><td>La lata más barata del súper</td></tr>
+        <tr><td class="k">Guiso de lentejas con verduras</td><td>Rinde 4 porciones, freeza</td></tr>
+        <tr><td class="k">Hígado a la cebolla</td><td>Corte olvidado, mucha proteína</td></tr>
+        <tr><td class="k">Pollo con hueso al horno + verduras</td><td>La bandeja rinde 3 comidas</td></tr>
+        <tr><td class="k">Huevos al plato con salsa de tomate</td><td>Todo de despensa</td></tr>
+        <tr><td class="k">Zapallitos rellenos de carne picada</td><td>250 g de carne rinden 4</td></tr>
+        <tr><td class="k">Ensalada de repollo, zanahoria y huevo</td><td>Las verduras más baratas del año</td></tr>
+        <tr><td class="k">Berenjena con salsa y queso</td><td>Barata y contundente</td></tr>
+        <tr><td class="k">Milanesa de nalga rebozada en almendra</td><td>Rinde y freeza cruda</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Para invitados</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Plato</th><th>Lo hacés antes</th><th>Impresiona porque</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Peceto frío con salsa de yogur y alcaparras</td><td>Todo el día antes</td><td>Se corta finito y se ve profesional</td></tr>
+        <tr><td class="k">Salmón entero al horno con limón y eneldo</td><td>Marinado 1 h antes</td><td>Es un plato de restaurante y son 20 min</td></tr>
+        <tr><td class="k">Coliflor entera asada con pimentón</td><td>Sí, se recalienta bien</td><td>Nadie espera que la coliflor sea el centro</td></tr>
+        <tr><td class="k">Tabla de quesos, jamón crudo, uvas y almendras</td><td>Solo se arma</td><td>Cero cocina, entra en tu plan</td></tr>
+        <tr><td class="k">Provoleta con tomates confitados</td><td>Tomates el día antes</td><td>Entrada perfecta</td></tr>
+        <tr><td class="k">Bondiola braseada 90 min</td><td>Toda ella</td><td>Se deshace sola</td></tr>
+        <tr><td class="k">Camarones al ajillo</td><td>Pelados antes</td><td>3 minutos y quedás como un rey</td></tr>
+        <tr><td class="k">Berenjenas a la parmesana</td><td>Armadas, listas para horno</td><td>Sale una fuente y desaparece</td></tr>
+        <tr><td class="k">Postre: frutillas con ricota batida y chocolate amargo</td><td>Sí</td><td>Es postre y entra en tu plan</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Verano</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Plato</th><th>Nota</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Ensalada de pollo, palta y tomate</td><td>Cena entera, cero horno</td></tr>
+        <tr><td class="k">Atún, huevo, palmito y hojas</td><td>De la heladera al plato</td></tr>
+        <tr><td class="k">Salpicón de peceto frío</td><td>Se hace de noche y se come al mediodía</td></tr>
+        <tr><td class="k">Pepino, queso crema y eneldo</td><td>Merienda o entrada</td></tr>
+        <tr><td class="k">Zucchini en cintas crudo con parmesano</td><td>Sin fuego</td></tr>
+        <tr><td class="k">Salmón frío con salsa de yogur</td><td>Cena de calor</td></tr>
+        <tr><td class="k">Yogur griego + frutillas congeladas</td><td>Helado sin ser helado</td></tr>
+        <tr><td class="k">Uvas congeladas + almendras</td><td>Merienda de 40°</td></tr>
+        <tr><td class="k">Gazpacho de tomate + huevo duro</td><td>Licuás y ya</td></tr>
+        <tr><td class="k">Provoleta y ensalada de rúcula</td><td>Parrilla de domingo</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Invierno</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Plato</th><th>Nota</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Guiso de lentejas con carne y verduras</td><td>Almuerzo, 3 cdas de lenteja como carbo</td></tr>
+        <tr><td class="k">Osobuco con zanahoria y apio</td><td>2 h de olla, cero atención</td></tr>
+        <tr><td class="k">Sopa crema de coliflor + pollo desmechado</td><td>Cena caliente sin carbo</td></tr>
+        <tr><td class="k">Bondiola braseada con repollo</td><td>Domingo de olla</td></tr>
+        <tr><td class="k">Zapallitos rellenos gratinados</td><td>Horno que calienta la cocina</td></tr>
+        <tr><td class="k">Puchero de pollo con verduras</td><td>Rinde dos días</td></tr>
+        <tr><td class="k">Berenjenas a la parmesana</td><td>Cena reconfortante</td></tr>
+        <tr><td class="k">Sopa de verduras + huevo poché adentro</td><td>Proteína dentro de la sopa</td></tr>
+        <tr><td class="k">Pollo al curry con coliflor</td><td>Picante = abriga</td></tr>
+        <tr><td class="k">Manzana asada con canela y ricota</td><td>Merienda de invierno</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Para llevar al trabajo o a la facultad</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Qué llevás</th><th>Se come frío</th><th>Aguanta sin heladera</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Frittata en porciones</td><td>Sí</td><td>4 h</td></tr>
+        <tr><td class="k">Muffins de huevo</td><td>Sí</td><td>4 h</td></tr>
+        <tr><td class="k">Pollo desmechado + ensalada (aderezo aparte)</td><td>Sí</td><td>3 h con hielo</td></tr>
+        <tr><td class="k">Ensalada de atún y garbanzos</td><td>Sí</td><td>4 h</td></tr>
+        <tr><td class="k">Milanesas frías + tomate</td><td>Sí</td><td>4 h</td></tr>
+        <tr><td class="k">Peceto en fetas + rúcula</td><td>Sí</td><td>3 h</td></tr>
+        <tr><td class="k">Huevos duros + almendras + fruta</td><td>Sí</td><td>Todo el día</td></tr>
+        <tr><td class="k">Rollitos de jamón y queso</td><td>Sí</td><td>3 h</td></tr>
+        <tr><td class="k">Albóndigas frías con salsa</td><td>Sí</td><td>3 h</td></tr>
+        <tr><td class="k">Yogur griego + fruta (aparte)</td><td>Sí</td><td>2 h con hielo</td></tr>
+        <tr><td class="k">Manzana + manteca de maní en frasquito</td><td>Sí</td><td>Todo el día</td></tr>
+        <tr><td class="k">Chocolate amargo + almendras</td><td>Sí</td><td>Todo el día</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<footer>
+  Cuaderno de Cocina · Las indicaciones nutricionales son las de tu nutricionista; este cuaderno solo las organiza. Ante dudas o cambios, siempre ella.
+</footer>
+</div>
+<script>
+const IDEAS = {};
+IDEAS.D = `Huevos revueltos + tomate + palta
+Huevos revueltos + queso + espinaca salteada en oliva
+Huevos revueltos + champiñones + oliva
+Huevos revueltos cremosos + rúcula + almendras
+Huevos revueltos + cebolla de verdeo + palta
+Huevo frito en oliva + tomate a la plancha
+Huevo frito + espinaca + queso rallado
+Huevos duros + palta pisada + limón
+Huevos duros + tomate + oliva + orégano
+Huevos duros + rabanitos + manteca
+Huevos duros + kiwi + almendras
+Huevo mollet + espárragos + oliva
+Huevo poché + espinaca + palta
+Huevo poché sobre tomates asados lentos
+Omelette de queso + palta
+Omelette de jamón y queso + tomate
+Omelette de espinaca + kiwi
+Omelette de champiñones + queso
+Omelette de morrón y cebolla + palta
+Omelette de zucchini + parmesano
+Omelette de ricota + frutillas
+Omelette de tomate y albahaca + almendras
+Omelette de pavita + rúcula
+Omelette de atún + cebolla morada
+Tortilla de zucchini + naranja en gajos
+Tortilla de espinaca + castañas de cajú
+Tortilla de acelga + queso
+Tortilla de cebolla + palta
+Tortilla de champiñones + tomate
+Frittata de morrón y queso + kiwi
+Frittata de brócoli + almendras
+Muffins de huevo con jamón y morrón + palta
+Muffins de huevo con espinaca y queso + kiwi
+Muffins de huevo con champiñones + naranja
+Muffins de huevo con zucchini + arándanos
+Huevos al plato con salsa de tomate + palta
+Huevos al horno en mitades de palta
+Huevos al plato con espinaca y ricota
+Huevos revueltos con ricota + durazno
+Huevos revueltos con salmón + palta
+Huevos revueltos con jamón crudo crocante + tomate
+Huevo duro + palmito + palta
+Huevo duro + zanahoria rallada + oliva
+Huevos revueltos + chips de kale + almendras
+Huevo a la sartén + provoleta chica + rúcula
+Huevos + panceta (moderada) + tomate
+Huevos revueltos + pesto de almendras + tomate
+Huevos duros + guacamole + ciruela
+Omelette enrollado con queso crema y pepino
+Huevos revueltos + tomate cherry al horno + oliva
+Yogur griego + frutillas + almendras
+Yogur griego + arándanos + chía
+Yogur griego + kiwi + castañas de cajú
+Yogur griego + durazno + coco rallado
+Yogur griego + manzana rallada + canela + almendras
+Yogur griego + uvas + semillas de girasol
+Yogur griego + ciruela + lino molido
+Yogur griego + naranja en gajos + castañas de cajú
+Yogur griego + frutillas + manteca de maní
+Yogur griego + arándanos + almendras tostadas
+Yogur griego batido con limón + kiwi + semillas de zapallo
+Yogur griego + durazno grillado + almendras
+Yogur griego + manzana asada con canela
+Yogur griego + frutillas pisadas + coco rallado
+Yogur griego + arándanos + castañas + chía
+Yogur griego + kiwi + coco rallado
+Yogur griego + uvas congeladas + almendras
+Yogur griego + ciruela asada + semillas de girasol
+Yogur griego + naranja + coco rallado
+Yogur griego + frutillas + chocolate amargo rallado
+Yogur griego + 2 cdas de avena remojada + arándanos
+Yogur griego + pudding de chía + frutillas
+Yogur griego + manzana + castañas de cajú
+Yogur griego + durazno + semillas de girasol
+Yogur griego + kiwi + almendras + ralladura de limón
+Ricota + durazno + almendras
+Ricota + frutillas + chía
+Ricota + kiwi + castañas de cajú
+Ricota + manzana rallada + canela
+Ricota + arándanos + coco rallado
+Ricota + naranja en gajos + almendras
+Ricota + uvas + semillas de girasol
+Ricota + ciruela + lino molido
+Ricota batida con limón + frutillas
+Ricota salada con oliva y orégano + tomate
+Ricota + espinaca salteada + huevo
+Ricota untada en endivias + tomate
+Ricota + pepino + eneldo + oliva
+Ricota horneada con hierbas + tomate cherry
+Ricota + durazno grillado + canela
+Ricota + manzana asada + almendras
+Ricota + zucchini a la plancha + oliva
+Ricota + tomate + albahaca + almendras
+Ricota + morrón asado + oliva
+Ricota + arándanos + manteca de maní
+Rollitos de jamón y queso + tomate + palta
+Rollitos de jamón y queso + uvas
+Rollitos de lomito y queso + pepino
+Rollitos de pavita y queso crema + rúcula
+Queso port salut en cubos + manzana + almendras
+Queso a la plancha + tomate + oliva
+Provoleta chica + rúcula + almendras
+Queso crema en rodajas de pepino + kiwi
+Queso crema + salmón + palta
+Muzzarella + tomate + albahaca + oliva
+Queso + uvas + castañas de cajú
+Zucchini gratinado con queso + naranja
+Queso fresco + durazno + almendras
+Chips de parmesano + palta + tomate
+Queso + morrón asado + oliva + kiwi
+Queso untable + rabanitos + manteca
+Queso + ciruela + almendras
+Jamón crudo crocante + huevo + tomate
+Jamón cocido + palta + kiwi
+Canastitas de jamón al horno con huevo adentro
+Pechuga de pavo + palta + tomate cherry
+Lomito + queso + rúcula + oliva
+Jamón + queso + champiñones salteados
+Jamón crudo + uvas + almendras
+Jamón + huevo duro + palta
+Pastrón + pepino + mostaza
+Jamón + ricota + tomate
+Bondiola curada + rúcula + parmesano + naranja
+Jamón + queso + morrón asado
+Pavita + guacamole + ciruela
+Panqueques de harina de almendras + arándanos
+Panqueques de harina de coco + frutillas
+Panqueques de harina de algarroba + durazno
+Panqueques de almendras rellenos de ricota + kiwi
+Panqueques de coco + yogur griego + arándanos
+Panqueques de algarroba + manteca de maní + manzana
+Panqueques de almendras salados + queso + tomate
+Muffins proteicos de almendras y arándanos
+Muffins proteicos de coco y frutillas
+Muffins de algarroba y castañas de cajú
+Pan de taza de harina de almendras + palta + huevo
+Pan de taza + queso + tomate
+Crepes de huevo sin harina rellenos de jamón y queso
+Crepes de huevo + ricota + durazno
+Waffles de harina de almendras + yogur griego + frutillas
+Palta rellena con huevo revuelto + tomate
+Bowl: huevo duro, palta, tomate y almendras
+Bowl: yogur griego, kiwi, frutillas y chía
+Bowl: ricota, durazno, castañas y canela
+Ensalada de desayuno: rúcula, huevo mollet, parmesano y oliva
+Atún + palta + tomate
+Salmón ahumado + queso crema + pepino
+Pollo desmechado + palta + tomate
+Sardinas + tomate + oliva + orégano
+Caballa + palta + limón + rúcula`.trim().split("\n");
+
+IDEAS.M = `Yogur griego + frutillas
+Yogur griego + arándanos
+Yogur griego + kiwi
+Yogur griego + durazno
+Yogur griego + manzana rallada y canela
+Yogur griego + uvas
+Yogur griego + ciruela
+Yogur griego + naranja
+Yogur griego + frutillas + almendras
+Yogur griego + arándanos + castañas de cajú
+Yogur griego + kiwi + semillas de girasol
+Yogur griego + durazno + coco rallado
+Yogur griego + manzana + manteca de maní
+Yogur griego + uvas + almendras
+Yogur griego + ciruela + chía
+Yogur griego + naranja + castañas de cajú
+Yogur griego + frutillas congeladas (queda tipo helado)
+Yogur griego + arándanos congelados + almendras
+Yogur griego batido con limón + kiwi
+Yogur griego + chocolate amargo rallado + frutillas
+Manzana + almendras
+Manzana + castañas de cajú
+Manzana en gajos + manteca de maní
+Manzana asada con canela + almendras
+Manzana rallada + coco rallado
+Kiwi + almendras
+Kiwi + castañas de cajú
+Kiwi + semillas de girasol
+Frutillas + almendras
+Frutillas + castañas de cajú
+Frutillas + chocolate amargo
+Frutillas + coco rallado
+Arándanos + almendras
+Arándanos + castañas de cajú
+Arándanos + semillas de zapallo
+Durazno + almendras
+Durazno + castañas de cajú
+Durazno grillado + canela
+Naranja + almendras
+Naranja + castañas de cajú
+Naranja + coco rallado
+Uvas + almendras
+Uvas congeladas + castañas de cajú
+Uvas + queso en cubos
+Ciruelas + almendras
+Ciruelas + castañas de cajú
+Ciruela asada + canela
+Manzana + queso port salut
+Uvas + queso fresco
+Kiwi + queso crema
+Barrita con fruta (sin azúcar agregada)
+Barrita con fruta + té
+Barrita con fruta + mate cocido
+Barrita de almendras y arándanos
+Barrita de coco y frutilla
+Chocolate amargo 70% (2 cuadraditos)
+Chocolate amargo + almendras
+Chocolate amargo + castañas de cajú
+Chocolate amargo + frutillas
+Chocolate amargo + té
+Chocolate amargo derretido sobre kiwi
+Chocolate amargo + mate cocido
+Leche deslactosada tibia + canela
+Leche deslactosada + chocolate amargo derretido
+Leche deslactosada fría + almendras
+Mate cocido con leche deslactosada
+Mate cocido + almendras
+Mate cocido + chocolate amargo
+Mate cocido + barrita con fruta
+Té verde + almendras
+Té negro con leche deslactosada
+Té de jengibre + castañas de cajú
+Té rojo + chocolate amargo
+Té + manzana en gajos
+Té + yogur griego con frutillas
+Pudding de chía con leche deslactosada + arándanos
+Pudding de chía + frutillas
+Pudding de chía + durazno
+Yogur griego + coco + semillas de lino
+Yogur griego + almendras tostadas + canela
+Yogur griego congelado con frutillas
+Manzana + almendras + té
+Kiwi + yogur + semillas de zapallo
+Frutillas + ricota batida
+Durazno + ricota + canela
+Ricota + arándanos
+Ricota + manzana rallada
+Ricota batida + chocolate amargo rallado
+Naranja + yogur griego + coco
+Uvas + yogur griego
+Frutas rojas mixtas + almendras
+Ciruela + yogur griego + lino
+Manzana asada + ricota
+Kiwi + chocolate amargo + almendras
+Arándanos + yogur + granola de almendras (sin azúcar)
+Frutillas + almendras + chocolate amargo
+Durazno + castañas + té verde
+Naranja en gajos + chocolate amargo
+Uvas congeladas + almendras + agua con limón
+Manzana + manteca de almendras + canela
+Yogur griego + fruta de estación de la lista + un puñado de frutos secos`.trim().split("\n");
+</script>
+<script>
+IDEAS.A = `Pechuga a la plancha · brócoli al vapor · 3 cdas de arroz
+Pechuga a la plancha · ensalada mixta · 3 cdas de lentejas
+Pechuga grillada · zucchini y berenjena a la plancha · 2 cdas de quinoa
+Pechuga al horno · zapallo asado · 3 cdas de arroz integral
+Pechuga en mariposa · rúcula y tomate · 3 cdas de garbanzos
+Pechuga al limón · espárragos a la plancha · 2 cdas de papa
+Pechuga con pimentón · coliflor al horno · 3 cdas de arroz
+Pechuga a la plancha · chaucha con almendras · 3 cdas de quinoa
+Pechuga marinada en yogur y curry · repollo salteado · 3 cdas de lentejas
+Pechuga · ensalada de repollo y zanahoria · 3 cdas de batata
+Pechuga al ajillo · espinaca salteada · 2 cdas de arroz
+Pechuga con orégano · morrón asado y cebolla · 3 cdas de porotos
+Pechuga a la plancha · tomate, pepino y cebolla morada · 3 cdas de papa
+Pechuga con romero · champiñones salteados · 3 cdas de quinoa
+Pechuga rellena con espinaca y queso · ensalada verde · 2 cdas de arroz
+Pechuga con mostaza · repollitos de Bruselas al horno · 3 cdas de batata
+Pechuga a la plancha · brócoli y ajo al horno · 3 cdas de garbanzos
+Pechuga con limón y tomillo · zanahorias asadas · 3 cdas de lentejas
+Pechuga en tiras · wok de morrón y verdeo · 2 cdas de arroz
+Pechuga con curry · coliflor al horno · 3 cdas de arroz integral
+Pechuga a la plancha · palta y rúcula · 3 cdas de quinoa
+Pechuga al horno con tomate cherry · espinaca · 3 cdas de papa
+Pechuga con chimichurri · ensalada criolla · 3 cdas de lentejas
+Pechuga en tiras · repollo y brotes al wok · 2 cdas de arroz
+Pechuga a la plancha · berenjena al horno · 3 cdas de zapallo
+Milanesa de pollo con almendra al horno · ensalada mixta · 3 cdas de papa
+Milanesa de pollo en air fryer · tomate y rúcula · 3 cdas de arroz
+Milanesa de pollo · puré de zapallo (3 cdas) · ensalada de hojas
+Pollo desmechado · ensalada de repollo y zanahoria · 3 cdas de garbanzos
+Pollo desmechado · palta y tomate · 3 cdas de quinoa
+Pollo desmechado con salsa de yogur · pepino · 3 cdas de lentejas
+Pollo desmechado · zapallitos al horno · 2 cdas de arroz
+Muslo al horno · zapallo y cebolla asados · 3 cdas de arroz integral
+Muslo al horno con romero · brócoli · 3 cdas de papa
+Pata y muslo · ensalada de hojas verdes · 3 cdas de batata
+Pollo al disco con verduras · morrón y cebolla · 3 cdas de arroz
+Alitas en air fryer · bastones de zanahoria y apio · 3 cdas de papa
+Pollo al curry con leche de coco · coliflor · 3 cdas de arroz
+Pollo al limón · espárragos y champiñones · 3 cdas de quinoa
+Albóndigas de pollo al horno · salsa de tomate y ensalada · 3 cdas de lentejas
+Pavita a la plancha · rúcula y parmesano · 3 cdas de garbanzos
+Pavita al limón · zucchini a la plancha · 2 cdas de arroz
+Pavita al horno · zapallo asado · 3 cdas de quinoa
+Pollo grillado · ensalada de hinojo y naranja · 3 cdas de arroz integral
+Pollo con pesto de almendras · tomate · 3 cdas de papa
+Bife de chorizo · ensalada de rúcula y tomate · 3 cdas de papa
+Bife de chorizo · morrones asados · 3 cdas de lentejas
+Bife de lomo · champiñones salteados · 3 cdas de arroz
+Bife de lomo · espinaca a la crema de ricota · 2 cdas de papa
+Bife de cuadril · ensalada mixta · 3 cdas de porotos
+Bife a la plancha · zapallitos grillados · 3 cdas de zapallo
+Bife con chimichurri · ensalada criolla · 3 cdas de papa
+Bife a la sartén · cebolla caramelizada y rúcula · 3 cdas de quinoa
+Vacío al horno · verduras asadas mixtas · 3 cdas de batata
+Entraña a la plancha · ensalada verde · 3 cdas de arroz
+Colita de cuadril al horno · zapallo y cebolla · 3 cdas de lentejas
+Peceto frío en fetas · rúcula y alcaparras · 3 cdas de papa
+Peceto con salsa de yogur · ensalada de hojas · 3 cdas de garbanzos
+Roast beef frío · tomate y pepino · 3 cdas de quinoa
+Milanesa de nalga con almendra · ensalada mixta · 3 cdas de papa
+Milanesa de nalga al horno · puré de zapallo (3 cdas) · rúcula
+Carne al horno · brócoli gratinado · 3 cdas de arroz integral
+Osobuco guisado · zanahoria y apio · 3 cdas de papa
+Guiso de carne · zapallo y morrón · 3 cdas de lentejas
+Carne en tiras al wok · repollo, brotes y zanahoria · 2 cdas de arroz
+Carne en tiras · morrón y cebolla salteados · 3 cdas de porotos
+Matambrito de cerdo al horno · repollo y zanahoria · 3 cdas de batata
+Costeleta de cerdo · repollo braseado · 3 cdas de papa
+Costeleta de cerdo con mostaza · chaucha · 3 cdas de arroz
+Bondiola braseada · repollo colorado · 3 cdas de batata
+Bondiola desmechada · ensalada de hojas · 3 cdas de porotos
+Cerdo en tiras al wok · morrón y cebolla · 2 cdas de arroz
+Cerdo al horno con manzana · repollo · 3 cdas de zapallo
+Solomillo de cerdo · espárragos · 3 cdas de quinoa
+Carré de cerdo · zanahorias asadas con comino · 3 cdas de lentejas
+Cerdo con comino · coliflor al horno · 3 cdas de arroz integral
+Hígado a la cebolla · ensalada verde · 3 cdas de papa
+Hígado con perejil y limón · zucchini · 3 cdas de arroz
+Albóndigas de carne al horno · salsa de tomate y ensalada · 3 cdas de arroz
+Albóndigas con salsa · espinaca salteada · 3 cdas de lentejas
+Carne picada salteada · zucchini y morrón · 3 cdas de quinoa
+Carne picada con comino · berenjena al horno · 3 cdas de arroz integral
+Boloñesa casera · zucchini en cintas · 3 cdas de fideos integrales
+Boloñesa · berenjena al horno · 3 cdas de papa
+Zapallitos rellenos de carne y queso · ensalada de hojas · 3 cdas de arroz
+Berenjenas rellenas de carne · rúcula · 3 cdas de lentejas
+Morrones rellenos de carne picada · ensalada · 3 cdas de quinoa
+Pastel de carne con puré de coliflor · ensalada · 3 cdas de papa
+Hamburguesa casera sin pan · ensalada mixta · 3 cdas de batata
+Hamburguesa de carne y verdura · tomate y rúcula · 3 cdas de papa
+Medallones de carne picada · brócoli al horno · 3 cdas de arroz
+Chili de carne sin porotos · morrón y cebolla · 3 cdas de porotos aparte
+Carne desmenuzada · repollo al wok · 2 cdas de arroz
+Salmón a la plancha · espárragos · 3 cdas de quinoa
+Salmón al horno con limón · brócoli · 3 cdas de arroz integral
+Salmón con eneldo · pepino y rabanito · 3 cdas de papa
+Salmón en papel · puerro y zanahoria · 3 cdas de arroz
+Salmón con sésamo · repollo al wok · 2 cdas de arroz
+Salmón frío · ensalada de hojas y palta · 3 cdas de quinoa
+Merluza al horno con limón · zanahoria y puerro · 3 cdas de papa
+Merluza al vapor · brócoli · 3 cdas de arroz
+Merluza rebozada en almendra · ensalada mixta · 3 cdas de papa
+Merluza con salsa de tomate · zucchini · 3 cdas de arroz integral
+Brótola a la manteca · espinaca · 3 cdas de papa
+Lenguado al limón · espárragos · 3 cdas de quinoa
+Trucha al horno · puerro y limón · 3 cdas de arroz
+Atún fresco sellado · rúcula y sésamo · 3 cdas de arroz
+Atún al natural · ensalada de tomate, huevo y palta · 3 cdas de garbanzos
+Atún · ensalada de repollo y zanahoria · 3 cdas de papa fría
+Atún · palmito, tomate y hojas · 3 cdas de quinoa
+Atún · zucchini a la plancha · 3 cdas de porotos
+Atún con cebolla morada · ensalada verde · 3 cdas de lentejas
+Caballa · cebolla, tomate y perejil · 3 cdas de garbanzos
+Caballa · ensalada de hojas · 3 cdas de papa
+Sardinas · tomate y orégano · 3 cdas de arroz
+Sardinas a la plancha · rúcula · 3 cdas de lentejas
+Camarones al ajillo · zucchini en cintas · 2 cdas de arroz
+Camarones · ensalada de palta y tomate · 3 cdas de quinoa
+Calamares a la plancha · morrón y ajo · 3 cdas de arroz
+Calamares guisados · tomate y cebolla · 3 cdas de papa
+Mejillones a la provenzal · tomate y apio · 3 cdas de arroz
+Pescado a la plancha · ensalada de hinojo y naranja · 3 cdas de quinoa
+Cazuela de pescado y verduras · zanahoria y puerro · 3 cdas de papa
+Tortilla de papa fina · ensalada de rúcula y tomate (la papa es tu carbo)
+Tortilla de zucchini · ensalada mixta · 3 cdas de arroz
+Tortilla de espinaca · tomate · 3 cdas de lentejas
+Tortilla de acelga · ensalada verde · 3 cdas de papa
+Frittata de verduras asadas · rúcula · 3 cdas de quinoa
+Frittata de brócoli y queso · tomate · 3 cdas de arroz integral
+Huevos al plato con salsa de tomate · espinaca · 3 cdas de garbanzos
+Huevos poché · espárragos y espinaca · 3 cdas de papa
+Huevos revueltos con champiñones · ensalada · 3 cdas de arroz
+Tarta sin masa de espinaca y queso · ensalada mixta · 3 cdas de arroz
+Tarta sin masa de zucchini · tomate · 3 cdas de lentejas
+Huevos duros · ensalada de papa, huevo y perejil (papa = tu carbo)
+Omelette grande de queso y jamón · ensalada verde · 3 cdas de quinoa
+Soufflé de brócoli y queso · ensalada · 3 cdas de arroz
+Huevos al horno sobre morrones · rúcula · 3 cdas de porotos
+Revuelto de espinaca y queso · tomate · 3 cdas de batata
+Zapallitos rellenos con huevo y queso · ensalada · 3 cdas de arroz
+Provoleta · ensalada de rúcula y tomate · 3 cdas de papa
+Queso a la plancha · zucchini y berenjena grillados · 3 cdas de quinoa
+Muzzarella, tomate y albahaca · ensalada verde · 3 cdas de garbanzos
+Ricota al horno con hierbas · verduras asadas · 3 cdas de arroz
+Berenjenas a la parmesana · ensalada de rúcula · 3 cdas de papa
+Zucchini gratinado con queso · tomate · 3 cdas de lentejas
+Coliflor gratinada con queso · ensalada verde · 3 cdas de arroz integral
+Ricota y espinaca al horno · tomate · 3 cdas de quinoa
+Ensalada de pollo, palta y tomate · 3 cdas de garbanzos
+Ensalada César con pollo (aderezo de yogur) · 3 cdas de arroz
+Ensalada de atún, huevo y palmito · 3 cdas de papa
+Ensalada tibia de lentejas con huevo duro y espinaca (3 cdas de lenteja)
+Ensalada de garbanzos, atún y tomate (3 cdas de garbanzos)
+Ensalada de quinoa, pollo y morrón (3 cdas de quinoa)
+Ensalada de carne fría, rúcula y parmesano · 3 cdas de papa
+Ensalada de salmón, pepino y eneldo · 3 cdas de quinoa
+Ensalada de huevo, palta y rabanito · 3 cdas de porotos
+Ensalada de pollo, repollo y zanahoria · 3 cdas de arroz frío
+Ensalada de camarones y palta · 3 cdas de quinoa
+Ensalada de pavita, tomate y queso · 3 cdas de garbanzos
+Ensalada de peceto, hojas y mostaza · 3 cdas de papa
+Ensalada de cerdo frío y repollo colorado · 3 cdas de batata
+Bandeja al horno: pollo, morrón, cebolla y zucchini · 3 cdas de zapallo
+Bandeja al horno: cerdo, repollitos y zanahoria · 3 cdas de batata
+Bandeja al horno: salmón, espárragos y tomate cherry · 3 cdas de papa
+Bandeja al horno: albóndigas, berenjena y morrón · 3 cdas de arroz
+Bandeja al horno: muslos, zapallo y cebolla · 3 cdas de lentejas
+Wok de pollo, brócoli y morrón · 2 cdas de arroz
+Wok de carne, repollo y zanahoria · 2 cdas de arroz
+Wok de cerdo, morrón y cebolla · 2 cdas de arroz integral
+Wok de camarones y zucchini · 2 cdas de arroz
+Wok de pollo con castañas de cajú y verdeo · 2 cdas de arroz
+Wok de huevo, repollo y zanahoria · 2 cdas de arroz
+Wok de pavita, chaucha y espárragos · 2 cdas de quinoa
+Wok de carne con jengibre y brotes · 2 cdas de arroz
+Guiso de lentejas con carne y verduras (3 cdas de lenteja)
+Guiso de garbanzos con pollo y morrón (3 cdas de garbanzo)
+Guiso de porotos con cerdo y zanahoria (3 cdas de poroto)
+Puchero de pollo con verduras · 3 cdas de papa
+Estofado de carne con zanahoria y apio · 3 cdas de papa
+Cazuela de pollo con zapallo y morrón (3 cdas de zapallo)
+Sopa espesa de verduras con pollo desmechado · 3 cdas de lentejas
+Curry de pollo y coliflor · 3 cdas de arroz
+Curry de garbanzos con espinaca (3 cdas de garbanzo) + huevo duro
+Chili de carne con morrón · 3 cdas de porotos
+Pechuga a la plancha · ensalada de rúcula y rabanito · 3 cdas de quinoa
+Pollo al horno · coliflor entera asada · 3 cdas de arroz integral
+Carne al horno · repollitos de Bruselas · 3 cdas de papa
+Cerdo grillado · hinojo al horno · 3 cdas de batata
+Merluza · chauchas y almendras · 3 cdas de papa
+Salmón · repollo colorado braseado · 3 cdas de quinoa
+Atún · berenjena a la plancha · 3 cdas de garbanzos
+Huevos · zapallitos al vapor · 3 cdas de arroz
+Pollo · espinaca y champiñones · 3 cdas de lentejas
+Carne · zanahoria y remolacha asadas · 3 cdas de papa
+Cerdo · brócoli al horno · 3 cdas de arroz
+Pavita · tomate y albahaca · 3 cdas de quinoa
+Camarones · espárragos · 3 cdas de arroz
+Peceto · zucchini grillado · 3 cdas de lentejas
+Pollo · alcauciles y limón · 3 cdas de papa
+Carne · endivias grilladas · 3 cdas de batata
+Merluza · puerro y zanahoria · 3 cdas de quinoa
+Cerdo · repollo blanco al wok · 2 cdas de arroz
+Huevos · morrón y cebolla · 3 cdas de porotos
+Pollo · pepino, tomate y menta · 3 cdas de garbanzos
+Atún · rúcula y parmesano · 3 cdas de papa
+Salmón · brócoli y sésamo · 3 cdas de arroz integral
+Carne picada · coliflor rallada salteada · 3 cdas de arroz
+Pollo · kale masajeado con oliva · 3 cdas de quinoa
+Cerdo · zapallo asado con romero (3 cdas de zapallo) · ensalada
+Huevos duros · remolacha y rúcula · 3 cdas de papa
+Pavita · repollitos al horno · 3 cdas de lentejas
+Camarones · palmito y tomate · 3 cdas de quinoa
+Bife · portobellos grillados · 3 cdas de papa
+Merluza · espinaca al ajillo · 3 cdas de arroz
+Pollo · berenjena y tomate al horno · 3 cdas de garbanzos
+Carne · chaucha y almendras · 3 cdas de batata
+Cerdo · morrón asado y cebolla morada · 3 cdas de porotos
+Atún · zanahoria rallada y limón · 3 cdas de quinoa
+Huevos · brócoli al vapor · 3 cdas de papa
+Salmón · hinojo crudo y naranja · 3 cdas de arroz
+Pollo · zapallitos rellenos de verdura · 3 cdas de lentejas
+Bife · ensalada de tomate y albahaca · 3 cdas de arroz integral
+Pavita · champiñones al ajillo · 3 cdas de papa
+Peceto · repollo y zanahoria · 3 cdas de garbanzos
+Merluza · tomates asados lentos · 3 cdas de quinoa
+Cerdo · coliflor con curry · 3 cdas de arroz
+Carne · espárragos y parmesano · 3 cdas de papa
+Pollo · pepino y yogur con menta · 3 cdas de lentejas
+Atún · espinaca y huevo duro · 3 cdas de papa
+Camarones · repollo y jengibre · 2 cdas de arroz
+Huevos · berenjena a la plancha · 3 cdas de porotos
+Salmón · zucchini en cintas · 3 cdas de quinoa
+Pollo · morrones rellenos de verdura · 3 cdas de arroz
+Bondiola · repollo colorado y manzana · 3 cdas de batata
+Milanesa de pollo · ensalada de repollo · 3 cdas de papa
+Carne picada · zapallitos al horno · 3 cdas de arroz
+Pavita · rúcula y tomate cherry · 3 cdas de garbanzos
+Merluza · chauchas al vapor · 3 cdas de papa
+Cerdo · zanahorias con comino · 3 cdas de lentejas
+Pollo · ensalada de hojas y palta · 3 cdas de quinoa
+Bife · cebolla caramelizada y espinaca · 3 cdas de papa
+Atún · morrón asado · 3 cdas de porotos
+Huevos · champiñones y verdeo · 3 cdas de arroz
+Salmón · espinaca y limón · 3 cdas de papa
+Pollo desmechado · guacamole y tomate · 3 cdas de garbanzos
+Carne · brócoli y ajo · 3 cdas de quinoa
+Cerdo · endivias y mostaza · 3 cdas de papa
+Merluza · zanahoria y apio al vapor · 3 cdas de arroz
+Pavita · zapallo asado (3 cdas) · ensalada verde
+Camarones · brotes y verdeo · 2 cdas de arroz
+Huevos · tomate, palta y rabanito · 3 cdas de lentejas
+Pollo · repollitos y almendras · 3 cdas de batata
+Bife · rúcula, tomate y parmesano · 3 cdas de arroz integral
+Atún · pepino, tomate y cebolla · 3 cdas de papa
+Peceto · espárragos grillados · 3 cdas de quinoa
+Cerdo · repollo al wok con sésamo · 2 cdas de arroz
+Salmón · coliflor al horno · 3 cdas de papa
+Pollo · berenjena, zucchini y morrón grillados · 3 cdas de garbanzos
+Carne · puré de zapallo (3 cdas) · ensalada de hojas
+Huevos · kale y almendras · 3 cdas de papa
+Merluza · morrón y cebolla al horno · 3 cdas de arroz
+Pavita · brócoli con limón · 3 cdas de lentejas
+Camarones · tomate y albahaca · 3 cdas de quinoa
+Bondiola · zanahoria asada · 3 cdas de porotos
+Pollo · alcauciles de frasco y rúcula · 3 cdas de papa`.trim().split("\n");
+</script>
+<script>
+IDEAS.C = `Pechuga a la plancha · ensalada de rúcula, tomate y palta
+Pechuga a la plancha · brócoli al vapor con oliva
+Pechuga al limón · espárragos grillados
+Pechuga al horno · zucchini y berenjena a la plancha
+Pechuga con romero · champiñones salteados
+Pechuga en mariposa · ensalada mixta
+Pechuga con mostaza · repollitos de Bruselas al horno
+Pechuga con pimentón · coliflor al horno
+Pechuga rellena de espinaca y queso · ensalada verde
+Pechuga a la plancha · chauchas con almendras
+Pechuga marinada en yogur y curry · repollo salteado
+Pechuga con tomillo · zanahorias asadas
+Pechuga · tomate, pepino y cebolla morada
+Pechuga · espinaca al ajillo
+Pechuga con pesto de almendras · tomate en rodajas
+Pechuga · kale masajeado con oliva y limón
+Pechuga · morrón asado y cebolla
+Pechuga · portobellos grillados
+Pechuga · ensalada de repollo y zanahoria
+Pechuga · alcauciles y limón
+Milanesa de pollo con almendra al horno · ensalada mixta
+Milanesa de pollo en air fryer · tomate y rúcula
+Milanesa de pollo · repollo en juliana con limón
+Pollo desmechado · guacamole y tomate
+Pollo desmechado · zapallitos al horno
+Pollo desmechado con salsa de yogur · pepino y menta
+Pollo desmechado · ensalada de hojas y palta
+Muslo al horno · brócoli
+Muslo al horno con romero · cebolla y morrón
+Pata y muslo · ensalada verde
+Alitas en air fryer · bastones de zanahoria y apio
+Pollo al curry con coco · coliflor
+Pollo al ajillo · espinaca salteada
+Albóndigas de pollo al horno · salsa de tomate y ensalada
+Pollo grillado · ensalada de hinojo
+Pollo al horno · coliflor entera asada
+Pollo · berenjena y tomate al horno
+Pollo · espárragos y champiñones
+Pollo · endivias grilladas
+Pollo · chaucha al vapor y almendras
+Pavita a la plancha · rúcula y parmesano
+Pavita al limón · zucchini a la plancha
+Pavita · tomate y albahaca
+Pavita · repollitos al horno
+Pavita · champiñones al ajillo
+Pavita · brócoli con limón
+Pavita · ensalada de hojas y rabanito
+Pavita · morrón y cebolla salteados
+Bife de chorizo · ensalada de rúcula y tomate
+Bife de chorizo · morrones asados
+Bife de lomo · champiñones salteados
+Bife de lomo · espinaca con ricota
+Bife de cuadril · ensalada mixta
+Bife a la plancha · zapallitos grillados
+Bife con chimichurri · ensalada criolla
+Bife · cebolla caramelizada y rúcula
+Bife · portobellos grillados
+Bife · espárragos y parmesano
+Bife · tomate y albahaca
+Bife · repollitos de Bruselas
+Entraña · ensalada verde
+Vacío al horno · verduras asadas mixtas
+Colita de cuadril al horno · cebolla y morrón asados
+Peceto frío · rúcula y alcaparras
+Peceto con salsa de yogur · ensalada de hojas
+Peceto · zucchini grillado
+Roast beef frío · tomate y pepino
+Milanesa de nalga con almendra · ensalada mixta
+Milanesa de nalga · repollo y zanahoria
+Carne al horno · brócoli gratinado
+Carne en tiras al wok · repollo, brotes y zanahoria
+Carne en tiras · morrón y cebolla
+Carne · zanahoria y remolacha asadas
+Carne · chaucha y almendras
+Carne · coliflor con curry
+Carne · espinaca al ajillo
+Hígado a la cebolla · ensalada verde
+Hígado con perejil y limón · zucchini
+Albóndigas de carne · salsa de tomate y ensalada
+Albóndigas · espinaca salteada
+Carne picada salteada · zucchini y morrón
+Carne picada con comino · berenjena al horno
+Carne picada · coliflor rallada salteada
+Boloñesa casera · zucchini en cintas
+Boloñesa · berenjena al horno en capas
+Zapallitos rellenos de carne y queso · ensalada de hojas
+Berenjenas rellenas de carne · rúcula
+Morrones rellenos de carne picada · ensalada
+Pastel de carne con puré de coliflor · ensalada
+Hamburguesa casera sin pan · ensalada mixta
+Hamburguesa de carne y verdura · tomate y rúcula
+Medallones de carne picada · brócoli al horno
+Portobello relleno de carne y queso · rúcula
+Matambrito de cerdo al horno · repollo y zanahoria
+Costeleta de cerdo · repollo braseado
+Costeleta de cerdo con mostaza · chaucha
+Bondiola braseada · repollo colorado
+Bondiola desmechada · ensalada de hojas
+Cerdo en tiras al wok · morrón y cebolla
+Cerdo al horno con manzana asada · repollo
+Solomillo de cerdo · espárragos
+Carré de cerdo · zanahorias con comino
+Cerdo con comino · coliflor al horno
+Cerdo · hinojo al horno
+Cerdo · endivias y mostaza
+Cerdo · repollo al wok con sésamo
+Cerdo grillado · berenjena a la plancha
+Salmón a la plancha · espárragos
+Salmón al horno con limón · brócoli
+Salmón con eneldo · pepino y rabanito
+Salmón en papel · puerro y zanahoria
+Salmón con sésamo · repollo al wok
+Salmón frío · ensalada de hojas y palta
+Salmón · espinaca y limón
+Salmón · zucchini en cintas
+Salmón · coliflor al horno
+Salmón · hinojo crudo con limón
+Merluza al horno con limón · zanahoria y puerro
+Merluza al vapor · brócoli
+Merluza rebozada en almendra · ensalada mixta
+Merluza con salsa de tomate · zucchini
+Merluza · chauchas al vapor
+Merluza · espinaca al ajillo
+Merluza · tomates asados lentos
+Merluza · morrón y cebolla al horno
+Brótola a la manteca · espinaca
+Lenguado al limón · espárragos
+Trucha al horno · puerro y limón
+Atún fresco sellado · rúcula y sésamo
+Atún al natural · tomate, huevo y palta
+Atún · palmito, tomate y hojas
+Atún · zucchini a la plancha
+Atún con cebolla morada · ensalada verde
+Atún · zanahoria rallada y limón
+Atún · espinaca y huevo duro
+Atún · morrón asado
+Atún · pepino, tomate y cebolla
+Caballa · cebolla, tomate y perejil
+Caballa · ensalada de hojas
+Sardinas · tomate y orégano
+Sardinas a la plancha · rúcula
+Camarones al ajillo · zucchini en cintas
+Camarones · ensalada de palta y tomate
+Camarones · espárragos
+Camarones · repollo y jengibre al wok
+Camarones · tomate y albahaca
+Calamares a la plancha · morrón y ajo
+Calamares guisados · tomate y cebolla
+Mejillones a la provenzal · tomate y apio
+Cazuela de pescado · zanahoria y puerro
+Pescado a la plancha · ensalada de hinojo y rabanito
+Tortilla de zucchini · ensalada mixta
+Tortilla de espinaca · tomate
+Tortilla de acelga · ensalada verde
+Tortilla de cebolla y queso · rúcula
+Tortilla de champiñones · tomate
+Frittata de verduras asadas · rúcula
+Frittata de brócoli y queso · tomate
+Huevos al plato con salsa de tomate · espinaca
+Huevos poché · espárragos y espinaca
+Huevos revueltos con champiñones · ensalada
+Huevos revueltos con queso · tomate y palta
+Omelette de jamón y queso · ensalada verde
+Omelette de espinaca y queso · tomate
+Omelette de champiñones · rúcula
+Tarta sin masa de espinaca y queso · ensalada mixta
+Tarta sin masa de zucchini · tomate
+Soufflé de brócoli y queso · ensalada
+Huevos al horno sobre morrones · rúcula
+Zapallitos rellenos con huevo y queso · ensalada
+Muffins de huevo con jamón · ensalada de hojas
+Huevos duros · ensalada de palta, tomate y rabanito
+Revuelto de espinaca y queso · tomate
+Huevos al horno en berenjena · rúcula
+Huevos · kale y almendras
+Provoleta · ensalada de rúcula y tomate
+Queso a la plancha · zucchini y berenjena grillados
+Muzzarella, tomate y albahaca · ensalada verde
+Ricota al horno con hierbas · verduras asadas
+Berenjenas a la parmesana · ensalada de rúcula
+Zucchini gratinado con queso · tomate
+Coliflor gratinada con queso · ensalada verde
+Ricota y espinaca al horno · tomate
+Portobellos rellenos de espinaca y queso · rúcula
+Queso fresco · ensalada de tomate y albahaca
+Sopa crema de coliflor · pollo desmechado adentro
+Sopa de verduras · huevo poché adentro
+Sopa crema de brócoli · queso rallado
+Caldo de pollo con verduras y pollo desmechado
+Sopa de tomate · huevo duro
+Ensalada César con pollo (aderezo de yogur)
+Ensalada de atún, huevo y palmito
+Ensalada de carne fría, rúcula y parmesano
+Ensalada de salmón, pepino y eneldo
+Ensalada de huevo, palta y rabanito
+Ensalada de pollo, repollo y zanahoria
+Ensalada de camarones y palta
+Ensalada de pavita, tomate y queso
+Ensalada de peceto, hojas y mostaza
+Ensalada de cerdo frío y repollo colorado
+Wok de pollo, brócoli y morrón
+Wok de carne, repollo y zanahoria
+Wok de cerdo, morrón y cebolla
+Wok de camarones y zucchini
+Wok de pollo con castañas de cajú y verdeo
+Wok de huevo, repollo y zanahoria
+Wok de pavita, chaucha y espárragos
+Wok de carne con jengibre y brotes`.trim().split("\n");
+</script>
+<script>
+const RECETAS = [
+{n:"Muffins de huevo",c:"Desayuno",t:"25 min",d:"Fácil",tg:["freezer","llevar","economica","rapida","estudiar"],r:"12 unidades",
+ i:["8 huevos","100 g de jamón cocido en cubos","1 morrón chico picado","1 puñado de espinaca picada","80 g de queso rallado","Sal, pimienta, orégano","Oliva para los moldes"],
+ p:["Precalentá el horno a 180° y pincelá 12 moldes de muffin con oliva.","Batí los huevos con sal, pimienta y orégano.","Repartí el jamón, el morrón, la espinaca y el queso en los moldes.","Volcá el huevo hasta ¾ de cada molde.","Horneá 18 minutos, hasta que inflen y estén firmes al tacto.","Dejalos enfriar 5 minutos antes de desmoldar: se desprenden solos."],
+ nota:"Se comen fríos. Freezan un mes; 40 segundos de micro y vuelven a estar como recién hechos. Dos muffins + palta = desayuno completo."},
+
+{n:"Panqueques de harina de almendras",c:"Desayuno",t:"15 min",d:"Fácil",tg:["rapida","estudiar"],r:"4 panqueques",
+ i:["2 huevos","4 cdas de harina de almendras","2 cdas de leche deslactosada","1 pizca de sal","Canela a gusto","Manteca para la sartén","Arándanos o frutillas para servir"],
+ p:["Batí todo con tenedor hasta que no queden grumos. Dejá reposar 3 minutos: espesa solo.","Calentá una sartén chica con un toque de manteca, fuego medio-bajo.","Volcá un cucharón chico. Esperá a que aparezcan burbujas en la superficie (2 min).","Dalo vuelta con decisión y cociná 1 minuto más.","Servilos con la fruta arriba y, si querés, una cucharada de yogur griego."],
+ nota:"La harina de coco absorbe el triple: si la usás, poné la mitad y sumá una cda más de leche. Con algarroba quedan tipo chocolate."},
+
+{n:"Pan de taza de almendras",c:"Desayuno",t:"5 min",d:"Fácil",tg:["rapida","estudiar","economica"],r:"1 porción",
+ i:["1 huevo","3 cdas de harina de almendras","1 cdita de polvo de hornear","1 cdita de oliva o manteca derretida","Sal"],
+ p:["Mezclá todo en una taza grande con tenedor.","Micro 90 segundos a máxima potencia.","Desmoldá, cortá al medio y tostalo 1 minuto en sartén si querés que quede crocante.","Arriba: palta y huevo, o queso y tomate."],
+ nota:"Es el reemplazo del pan cuando necesitás algo que se sostenga en la mano."},
+
+{n:"Pudding de chía",c:"Merienda",t:"5 min + 2 h",d:"Fácil",tg:["llevar","economica","rapida","estudiar"],r:"1 porción",
+ i:["3 cdas de semillas de chía","150 ml de leche deslactosada","Esencia de vainilla","Frutillas o arándanos"],
+ p:["Mezclá la chía con la leche en un frasco. Revolvé bien, esperá 5 minutos y revolvé otra vez (ese segundo revuelto evita los grumos).","Tapá y a la heladera 2 horas o toda la noche.","Servilo con la fruta arriba."],
+ nota:"Hacé tres frascos de una y tenés la merienda de tres días. Se lleva a cualquier lado."},
+
+{n:"Manzana asada con canela y ricota",c:"Merienda",t:"25 min",d:"Fácil",tg:["economica","estudiar"],r:"1 porción",
+ i:["1 manzana","Canela","2 cdas de ricota","1 cda de almendras picadas"],
+ p:["Sacale el centro a la manzana con un cuchillo y espolvoreá canela adentro.","Horno 180°, 20 minutos, o micro 4 minutos si tenés apuro.","Rellenala con la ricota y las almendras."],
+ nota:"Es lo más parecido a un postre que vas a encontrar acá, y entra en el plan."},
+
+{n:"Barritas de almendra y arándanos",c:"Merienda",t:"20 min",d:"Fácil",tg:["freezer","llevar","estudiar"],r:"10 barritas",
+ i:["200 g de almendras","100 g de castañas de cajú","80 g de arándanos secos sin azúcar","3 cdas de manteca de maní sin azúcar","2 cdas de coco rallado","1 pizca de sal"],
+ p:["Procesá las almendras y las castañas hasta que queden en trozos chicos, no harina.","Sumá el resto y procesá hasta que la mezcla se una al apretarla con la mano.","Volcá en un molde chico forrado y aplastá muy fuerte con el fondo de un vaso.","Freezer 1 hora y cortá en barritas."],
+ nota:"Guardalas en la heladera. Son la versión casera de la barrita con fruta: sin azúcar agregada y a un tercio del precio."},
+
+{n:"Pollo desmechado (base)",c:"Base",t:"30 min",d:"Fácil",tg:["freezer","llevar","economica","estudiar"],r:"3–4 porciones",
+ i:["2 pechugas","1 hoja de laurel","1 diente de ajo","Sal en grano","Agua"],
+ p:["Poné las pechugas en una olla con agua fría que las cubra, el laurel, el ajo y sal.","Llevá a hervor y bajá el fuego al mínimo. 20 minutos.","Apagá y dejalas 5 minutos en el agua: quedan jugosas.","Desmechá en caliente con dos tenedores. Sale sin esfuerzo.","Guardá con dos cucharadas del caldo para que no se seque."],
+ nota:"Es el bloque más útil del cuaderno. Con esto tenés ensaladas, rellenos, woks y sopas resueltos toda la semana. Freeza 3 meses en porciones."},
+
+{n:"Salsa de tomate casera",c:"Base",t:"30 min",d:"Fácil",tg:["freezer","economica"],r:"4 porciones",
+ i:["1 lata de tomate perita","1 cebolla","2 dientes de ajo","2 cdas de oliva","Sal, orégano, ají molido","Albahaca fresca (opcional)"],
+ p:["Rehogá la cebolla en el oliva a fuego bajo, 8 minutos, hasta transparente.","Sumá el ajo, 30 segundos, no más.","Agregá el tomate, pisándolo con cuchara de madera. Sal y orégano.","Fuego mínimo, 20 minutos, sin tapa. Está lista cuando el aceite sube y se separa.","Albahaca al final, con el fuego apagado."],
+ nota:"Sin azúcar. Si te quedó ácida, no le pongas azúcar: sumá media zanahoria rallada mientras hierve. Freeza en porciones."},
+
+{n:"Chimichurri",c:"Base",t:"10 min",d:"Fácil",tg:["economica","rapida"],r:"1 frasco",
+ i:["1 taza de perejil picado","4 dientes de ajo","1 cda de orégano seco","1 cdita de ají molido","½ taza de oliva","3 cdas de vinagre de vino","2 cdas de agua tibia","Sal"],
+ p:["Picá el perejil y el ajo lo más fino que puedas, a cuchillo (la procesadora lo hace papilla).","Disolvé la sal en el agua tibia con el vinagre.","Mezclá todo en un frasco y agitá.","Dejalo 2 horas antes de usarlo: recién ahí se casa."],
+ nota:"Dura dos semanas en la heladera y mejora con los días. Va con carne, pollo, huevos y verduras al horno."},
+
+{n:"Salsa de yogur y limón",c:"Base",t:"3 min",d:"Fácil",tg:["rapida","economica","estudiar"],r:"4 porciones",
+ i:["4 cdas de yogur griego","Jugo de ½ limón","1 diente de ajo rallado","1 cda de oliva","Sal, pimienta","Perejil o eneldo picado"],
+ p:["Mezclá todo con tenedor.","Probá y ajustá el limón."],
+ nota:"El aderezo comodín: pollo, pescado, verduras al horno, peceto frío. Dura 4 días."},
+
+{n:"Pesto de albahaca con almendras",c:"Base",t:"10 min",d:"Fácil",tg:["freezer"],r:"1 frasco",
+ i:["1 atado de albahaca","50 g de almendras","1 diente de ajo","50 g de parmesano rallado","100 ml de oliva","Sal"],
+ p:["Tostá las almendras 3 minutos en sartén seca y dejalas enfriar.","Procesá albahaca, almendras y ajo.","Sumá el queso y, con la procesadora en marcha, el oliva en hilo.","Sal al final."],
+ nota:"Va en lugar de las nueces o los piñones. Freeza en cubetera: un cubito por porción."},
+
+{n:"Frittata de verduras asadas",c:"Almuerzo",t:"30 min",d:"Fácil",tg:["freezer","llevar","economica","estudiar"],r:"4 porciones",
+ i:["8 huevos","2 tazas de verduras asadas del domingo (zucchini, morrón, cebolla, zapallo)","80 g de queso rallado","Sal, pimienta","Oliva"],
+ p:["Precalentá el horno a 180°.","Batí los huevos con sal, pimienta y el queso.","Repartí las verduras en una fuente aceitada y volcá el huevo encima.","Horno 22 minutos, hasta que el centro esté firme.","Dejala reposar 10 minutos antes de cortar o se desarma."],
+ nota:"La receta que justifica cocinar verduras de más el domingo. Fría es mejor que caliente y es el mejor almuerzo para llevar."},
+
+{n:"Tortilla de zucchini",c:"Almuerzo",t:"20 min",d:"Fácil",tg:["llevar","economica","rapida","estudiar"],r:"2 porciones",
+ i:["2 zucchinis","4 huevos","1 cebolla","50 g de queso rallado","Oliva, sal, pimienta"],
+ p:["Rallá el zucchini grueso, salalo y dejalo 10 minutos en un colador. Después exprimilo fuerte con las manos.","Rehogá la cebolla en oliva 6 minutos y sumá el zucchini 3 minutos más.","Batí los huevos con el queso, sal y pimienta. Mezclá con la verdura.","Sartén con oliva, fuego bajo, tapada, 6 minutos.","Dala vuelta con un plato y 3 minutos del otro lado."],
+ nota:"El paso de exprimir el zucchini es el que separa una tortilla de una sopa. No lo saltees."},
+
+{n:"Milanesas de pollo con almendra",c:"Almuerzo",t:"25 min",d:"Fácil",tg:["freezer","llevar","rapida"],r:"4 milanesas",
+ i:["2 pechugas fileteadas finas","2 huevos","1 taza de almendras molidas","2 cdas de queso rallado","Ajo y perejil picados","Sal, pimentón","Oliva en spray"],
+ p:["Mezclá las almendras molidas con el queso, el pimentón y sal en un plato hondo.","Batí los huevos con el ajo y el perejil.","Pasá cada filete por huevo y después por la almendra, apretando bien.","Air fryer 200°, 12 minutos, dando vuelta a los 6. O horno 200°, 16 minutos sobre rejilla.","Rociá con oliva antes de cocinar: es lo que las dora."],
+ nota:"Freezalas crudas, separadas con papel, y van directo del freezer a la air fryer (14 min). La almendra reemplaza el pan rallado sin drama."},
+
+{n:"Bandeja de pollo y verduras al horno",c:"Almuerzo",t:"40 min",d:"Fácil",tg:["llevar","economica","estudiar"],r:"3 porciones",
+ i:["4 muslos o 2 pechugas en trozos","1 zapallo anco chico en cubos","2 morrones","2 cebollas","1 brócoli","3 cdas de oliva","Sal, pimentón, orégano, ajo en polvo"],
+ p:["Horno a 200°.","Cortá todas las verduras del mismo tamaño. Las duras (zapallo, cebolla, morrón) van primero, en una placa grande, sin amontonar.","Condimentá el pollo y ponelo entre las verduras.","20 minutos. Sacá, sumá el brócoli, mezclá y 15 minutos más.","Si algo quedó pálido, 3 minutos de grill al final."],
+ nota:"Una sola placa, una sola lavada. El zapallo cuenta como tu carbo: serví 3 cucharadas y el resto que sea verdura y pollo."},
+
+{n:"Zapallitos rellenos",c:"Almuerzo",t:"40 min",d:"Media",tg:["freezer","llevar","economica"],r:"4 unidades",
+ i:["4 zapallitos redondos","300 g de carne picada","1 cebolla","1 huevo","60 g de queso rallado","Salsa de tomate casera","Sal, comino, pimentón"],
+ p:["Hervi los zapallitos enteros 8 minutos. Cortales la tapa y vacialos con cuchara, guardando la pulpa.","Rehogá la cebolla, sumá la carne y dorá bien. Agregá la pulpa picada y los condimentos.","Fuera del fuego, sumá el huevo y la mitad del queso.","Rellená, cubrí con el resto del queso y una cucharada de salsa.","Horno 180°, 25 minutos."],
+ nota:"250 g de carne rinden 4 porciones: es de lo más económico del cuaderno. Freezan armados y crudos."},
+
+{n:"Berenjenas a la parmesana sin rebozar",c:"Cena",t:"45 min",d:"Media",tg:["freezer","economica"],r:"4 porciones",
+ i:["2 berenjenas grandes","2 tazas de salsa de tomate casera","250 g de muzzarella","80 g de parmesano","Albahaca","Oliva, sal"],
+ p:["Cortá las berenjenas en rodajas de 1 cm, salalas y dejalas 20 minutos. Secalas con papel: así absorben la mitad de aceite.","Rociá con oliva y horneá a 200° por 15 minutos, o plancha 3 minutos por lado.","Armá capas en una fuente: salsa, berenjena, muzzarella, albahaca. Repetí.","Parmesano arriba. Horno 190°, 25 minutos.","Reposo de 10 minutos antes de servir."],
+ nota:"Sin harina ni rebozado, es cena completa: proteína del queso y mucha verdura."},
+
+{n:"Albóndigas al horno",c:"Cena",t:"35 min",d:"Fácil",tg:["freezer","llevar","economica"],r:"4 porciones",
+ i:["500 g de carne picada","1 huevo","60 g de queso rallado","2 cdas de harina de almendras","1 diente de ajo y perejil","Sal, pimienta, comino","Salsa de tomate casera"],
+ p:["Mezclá todo menos la salsa, con la mano, sin amasar de más.","Formá bollitos del tamaño de una pelota de ping pong.","Placa aceitada, horno 190°, 20 minutos.","Pasalas a una sartén con la salsa caliente y dejá 5 minutos más."],
+ nota:"Freezalas crudas separadas en una placa y después juntalas en bolsa: así no se pegan. Van directo al horno congeladas, 25 minutos."},
+
+{n:"Hamburguesas de pollo y verdura",c:"Cena",t:"30 min",d:"Fácil",tg:["freezer","economica","llevar"],r:"6 unidades",
+ i:["500 g de pollo picado","1 zanahoria rallada","1 zucchini rallado y exprimido","1 huevo","3 cdas de harina de almendras","Cebolla de verdeo","Sal, pimentón, ajo"],
+ p:["Exprimí bien el zucchini rallado.","Mezclá todo hasta integrar. Si queda blando, 10 minutos en la heladera.","Formá 6 medallones.","Sartén con un hilo de oliva, fuego medio, 5 minutos por lado. O horno 190°, 25 minutos."],
+ nota:"Se comen sin pan, con ensalada o palta. Freezan crudas con papel entre medio."},
+
+{n:"Salmón al horno con limón y eneldo",c:"Cena",t:"20 min",d:"Fácil",tg:["rapida"],r:"2 porciones",
+ i:["2 porciones de salmón","1 limón","Eneldo fresco o seco","2 cdas de oliva","Sal, pimienta","Espárragos para acompañar"],
+ p:["Horno a 190°.","Poné el salmón en una fuente con piel hacia abajo. Sal, pimienta, oliva, rodajas de limón encima.","Acomodá los espárragos alrededor, con un poco de oliva y sal.","12 minutos. Está listo cuando se abre en láminas al apretarlo con un tenedor.","Eneldo al final, fuera del horno."],
+ nota:"Si se pasa, se seca. Mejor 1 minuto de menos que 2 de más. Es la cena de invitados más fácil que existe."},
+
+{n:"Merluza en papel",c:"Cena",t:"25 min",d:"Fácil",tg:["rapida","economica","estudiar"],r:"2 porciones",
+ i:["2 filetes de merluza","1 puerro","1 zanahoria en juliana","½ limón","2 cdas de oliva","Sal, pimienta, laurel"],
+ p:["Horno a 190°.","Armá dos paquetes de papel manteca o aluminio: abajo la juliana de verduras, arriba el pescado.","Sal, pimienta, oliva, dos rodajas de limón y media hoja de laurel en cada uno.","Cerrá los paquetes bien, sin dejar salida de vapor.","15 minutos. Abrilos en el plato: el vapor es parte del asunto."],
+ nota:"Cero lavado de asaderas. El pescado se cocina en su propio vapor y no hay forma de que quede seco."},
+
+{n:"Wok de pollo y verduras",c:"Cena",t:"15 min",d:"Fácil",tg:["rapida","economica"],r:"2 porciones",
+ i:["1 pechuga en cubos","1 brócoli en ramitos chicos","1 morrón en tiras","1 zanahoria en juliana","Cebolla de verdeo","1 cda de jengibre rallado","2 cdas de salsa de soja","1 cda de oliva","Sésamo"],
+ p:["Cortá TODO antes de prender el fuego. El wok no espera.","Fuego al máximo. Oliva, después el pollo. 4 minutos sin tocarlo mucho. Sacalo.","Verduras duras primero (zanahoria, brócoli), 3 minutos, moviendo siempre.","Sumá el morrón, 2 minutos. Volvé a poner el pollo.","Jengibre, soja, 30 segundos. Verdeo y sésamo con el fuego apagado."],
+ nota:"Si querés que sea almuerzo, sumá 2 cucharadas de arroz. Para la cena, va tal cual."},
+
+{n:"Ensalada de atún, huevo y palta",c:"Almuerzo",t:"12 min",d:"Fácil",tg:["llevar","economica","rapida","estudiar"],r:"1 porción",
+ i:["1 lata de atún al natural","2 huevos duros","½ palta","1 tomate","Hojas verdes","Cebolla morada","Jugo de limón, oliva, sal","3 cdas de garbanzos (si es almuerzo)"],
+ p:["Poné la cebolla morada en rodajas finas en agua con limón 10 minutos: pierde lo agresivo.","Escurrí bien el atún.","Armá: hojas abajo, después tomate, huevo en cuartos, palta en cubos, atún arriba.","Limón, oliva y sal al momento de comer, no antes."],
+ nota:"Para llevar: todo en el táper menos la palta y el aderezo, que van aparte. La palta se pone marrón y el aderezo cocina las hojas."},
+
+{n:"Peceto frío con salsa de yogur",c:"Almuerzo",t:"80 min",d:"Media",tg:["llevar","estudiar"],r:"6 porciones",
+ i:["1 peceto de 1 kg","2 cdas de oliva","Sal gruesa, pimienta","1 hoja de laurel","Salsa: 6 cdas de yogur griego, 1 cda de mostaza, alcaparras, limón, oliva"],
+ p:["Sellá el peceto en una olla con oliva, por todos lados, hasta que esté marrón parejo. 6 minutos.","Sal, pimienta, laurel, un vaso de agua. Tapá y horno a 160°, 70 minutos.","Dejalo enfriar completamente en su jugo. Idealmente, toda la noche en la heladera.","Cortalo lo más fino posible, en frío (en caliente se desarma).","Mezclá la salsa y serví aparte."],
+ nota:"Es la receta de invitados del cuaderno: la hacés el día antes, la cortás y no cocinás nada más. Rinde 6 y te salva tres almuerzos."},
+
+{n:"Guiso de lentejas",c:"Almuerzo",t:"60 min",d:"Media",tg:["freezer","economica","llevar"],r:"4 porciones",
+ i:["1 taza de lentejas","300 g de carne en cubos","1 cebolla, 1 zanahoria, 1 morrón, 1 rama de apio","2 tazas de salsa de tomate casera","1 hoja de laurel","Pimentón, comino, sal","Oliva"],
+ p:["Dorá la carne en oliva, en tandas, hasta que esté marrón. Sacala.","En la misma olla, cebolla, zanahoria y apio, 8 minutos a fuego bajo. Después el morrón.","Pimentón y comino, 30 segundos, para que se despierten.","Volvé la carne, sumá lentejas, tomate, laurel y agua hasta cubrir 2 dedos.","Fuego mínimo, tapado, 40 minutos. Revolvé de vez en cuando."],
+ nota:"Las lentejas son tu carbo: serví 3 cucharadas de lenteja y completá el plato con la carne y las verduras del guiso. Freeza 3 meses."},
+
+{n:"Sopa crema de coliflor con pollo",c:"Cena",t:"30 min",d:"Fácil",tg:["freezer","economica","estudiar"],r:"3 porciones",
+ i:["1 coliflor","1 cebolla","1 puerro","2 dientes de ajo","500 ml de caldo o agua","2 cdas de queso crema","Pollo desmechado","Oliva, sal, nuez moscada"],
+ p:["Rehogá cebolla, puerro y ajo en oliva, 8 minutos.","Sumá la coliflor en ramitos y el caldo. Hervor suave, 15 minutos.","Licuá con el queso crema. Nuez moscada y sal.","Serví con el pollo desmechado adentro: eso la convierte en cena y no en entrada."],
+ nota:"Sin papa, sin harina, sin crema. Espesa por la coliflor. Freeza sin el pollo."}
+];
+</script>
+<script>
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const NOMBRE = {D:"desayuno",A:"almuerzo",C:"cena",M:"merienda"};
+
+/* ---------- solapas ---------- */
+$$('.tab').forEach(t=>t.addEventListener('click',()=>{
+  $$('.tab').forEach(x=>x.setAttribute('aria-selected', x===t));
+  $$('.panel').forEach(p=>p.classList.toggle('on', p.id==='p-'+t.dataset.p));
+  window.scrollTo({top:0,behavior:'instant'});
+}));
+
+/* ---------- ficha al azar ---------- */
+let fTipo='D';
+$$('[data-f]').forEach(c=>c.addEventListener('click',()=>{
+  fTipo=c.dataset.f;
+  $$('[data-f]').forEach(x=>x.setAttribute('aria-pressed', x===c));
+  $('#fLabel').textContent='Ficha al azar · '+NOMBRE[fTipo];
+  sortear();
+}));
+function sortear(){
+  const arr=IDEAS[fTipo];
+  const el=$('#fIdea');
+  el.textContent=arr[Math.floor(Math.random()*arr.length)];
+  el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip');
+}
+$('#fGo').addEventListener('click',sortear);
+
+/* ---------- guías ---------- */
+$$('[data-g]').forEach(c=>c.addEventListener('click',()=>{
+  $$('[data-g]').forEach(x=>x.setAttribute('aria-pressed', x===c));
+  $$('.g').forEach(g=>g.hidden = g.id!=='g-'+c.dataset.g);
+}));
+
+/* ---------- extras ---------- */
+$$('[data-e]').forEach(c=>c.addEventListener('click',()=>{
+  $$('[data-e]').forEach(x=>x.setAttribute('aria-pressed', x===c));
+  $$('.e').forEach(g=>g.hidden = g.id!=='e-'+c.dataset.e);
+}));
+
+/* ---------- ideas ---------- */
+let iTipo='D';
+function marcar(txt,q){
+  if(!q) return esc(txt);
+  const n=norm(txt), nq=norm(q); let out='', i=0;
+  while(true){
+    const k=n.indexOf(nq,i);
+    if(k<0){ out+=esc(txt.slice(i)); break; }
+    out+=esc(txt.slice(i,k))+'<mark>'+esc(txt.slice(k,k+q.length))+'</mark>';
+    i=k+q.length;
+  }
+  return out;
+}
+function pintarIdeas(){
+  const q=$('#iq').value.trim();
+  const arr=IDEAS[iTipo].filter(x=>!q||norm(x).includes(norm(q)));
+  $('#iCount').textContent = arr.length+' de '+IDEAS[iTipo].length+' ideas de '+NOMBRE[iTipo];
+  $('#iList').innerHTML = arr.length
+    ? arr.map(x=>'<li>'+marcar(x,q)+'</li>').join('')
+    : '<li style="border:0"><span class="empty">No hay ideas con “'+esc(q)+'”. Probá con un ingrediente más simple: pollo, huevo, tomate, kiwi.</span></li>';
+}
+$$('[data-i]').forEach(c=>c.addEventListener('click',()=>{
+  iTipo=c.dataset.i;
+  $$('[data-i]').forEach(x=>x.setAttribute('aria-pressed', x===c));
+  pintarIdeas();
+}));
+$('#iq').addEventListener('input',pintarIdeas);
+pintarIdeas();
+
+/* ---------- recetas ---------- */
+const ETIQ={freezer:'Freezer',llevar:'Para llevar',economica:'Económica',rapida:'Rápida',estudiar:'Para estudiar'};
+let rTags=new Set(), rCom=new Set();
+function fichaHTML(r,q,propia){
+  const tags=(r.tg||[]).map(t=>'<span class="tag">'+ETIQ[t]+'</span>').join('');
+  return '<details class="rec"'+(propia?' data-id="'+esc(r.id)+'"':'')+'><summary>'+marcar(r.n,q)+
+    '<div class="meta">'+esc(r.c)+' · '+esc(r.t)+' · '+esc(r.d)+(r.r?' · rinde '+esc(r.r):'')+'</div>'+
+    '<div style="margin-top:6px">'+tags+'</div></summary><div class="body">'+
+    '<div class="kv">Ingredientes</div><ul>'+r.i.map(x=>'<li>'+marcar(x,q)+'</li>').join('')+'</ul>'+
+    '<div class="kv" style="margin-top:10px">Paso a paso</div><ol>'+r.p.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+
+    (r.nota?'<p class="note" style="margin-top:10px">'+esc(r.nota)+'</p>':'')+
+    (propia?'<button class="act ghost" data-del="'+esc(r.id)+'">Borrar receta</button>':'')+
+    '</div></details>';
+}
+function pintarRecetas(){
+  const q=$('#rq').value.trim();
+  const arr=RECETAS.filter(r=>{
+    if([...rTags].some(t=>!(r.tg||[]).includes(t))) return false;
+    if(rCom.size && !rCom.has(r.c)) return false;
+    if(!q) return true;
+    return norm(r.n+' '+r.i.join(' ')+' '+(r.nota||'')).includes(norm(q));
+  });
+  $('#rCount').textContent = arr.length+' de '+RECETAS.length+' recetas';
+  $('#rList').innerHTML = arr.length ? arr.map(r=>fichaHTML(r,q,false)).join('')
+    : '<p class="empty">Ninguna receta cumple con todos esos filtros a la vez. Soltá uno y volvé a probar.</p>';
+}
+$$('[data-r]').forEach(c=>c.addEventListener('click',()=>{
+  const on=c.getAttribute('aria-pressed')==='true'?false:true;
+  c.setAttribute('aria-pressed',on); on?rTags.add(c.dataset.r):rTags.delete(c.dataset.r);
+  pintarRecetas();
+}));
+$$('[data-rc]').forEach(c=>c.addEventListener('click',()=>{
+  const on=c.getAttribute('aria-pressed')==='true'?false:true;
+  c.setAttribute('aria-pressed',on); on?rCom.add(c.dataset.rc):rCom.delete(c.dataset.rc);
+  pintarRecetas();
+}));
+$('#rq').addEventListener('input',pintarRecetas);
+pintarRecetas();
+
+/* ---------- mis recetas ---------- */
+const KEY='cuaderno:mis-recetas';
+let mias=[], mTags=new Set();
+$$('[data-m]').forEach(c=>c.addEventListener('click',()=>{
+  const on=c.getAttribute('aria-pressed')==='true'?false:true;
+  c.setAttribute('aria-pressed',on); on?mTags.add(c.dataset.m):mTags.delete(c.dataset.m);
+}));
+async function cargarMias(){
+  try{
+    const res=await window.storage.get(KEY);
+    mias = res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){ mias=[]; }
+  pintarMias();
+}
+function pintarMias(){
+  $('#mCount').textContent = mias.length ? mias.length+' receta'+(mias.length>1?'s':'')+' tuya'+(mias.length>1?'s':'') : '';
+  $('#mList').innerHTML = mias.length ? mias.map(r=>fichaHTML(r,'',true)).join('')
+    : '<p class="empty">Todavía no cargaste ninguna. La primera puede ser esa que ya te sale de memoria.</p>';
+  $$('[data-del]').forEach(b=>b.addEventListener('click',()=>borrar(b.dataset.del)));
+}
+async function guardar(){
+  const n=$('#mn').value.trim();
+  if(!n){ $('#mMsg').textContent='Falta el nombre.'; $('#mn').focus(); return; }
+  const i=$('#mi').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  const p=$('#mp').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(!i.length||!p.length){ $('#mMsg').textContent='Faltan los ingredientes o los pasos.'; return; }
+  mias.unshift({id:String(Date.now()),n,c:$('#mc').value,t:$('#mt').value.trim()||'—',d:$('#md').value,tg:[...mTags],i,p,nota:''});
+  try{
+    await window.storage.set(KEY, JSON.stringify(mias));
+    $('#mMsg').textContent='Guardada.';
+    ['#mn','#mt','#mi','#mp'].forEach(s=>$(s).value='');
+    mTags.clear(); $$('[data-m]').forEach(x=>x.setAttribute('aria-pressed',false));
+  }catch(e){
+    $('#mMsg').textContent='No se pudo guardar en este dispositivo. Copiá el texto antes de cerrar.';
+  }
+  pintarMias();
+}
+async function borrar(id){
+  mias=mias.filter(r=>r.id!==id);
+  try{ await window.storage.set(KEY, JSON.stringify(mias)); }catch(e){}
+  pintarMias();
+}
+$('#mSave').addEventListener('click',guardar);
+cargarMias();
+sortear();
+</script>
+</body>
+</html>
